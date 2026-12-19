@@ -131,7 +131,7 @@ textarea:focus{border-color:var(--blau2);outline:none}
   <iframe id="visorFrame" title="Material de classe"></iframe>
 </section>
 <section class="preg">
-  <div class="top"><span id="meta"></span><span><button class="lnk mat" id="material" title="Mostra les diapositives del tema" hidden>▤ material del tema</button><span id="materialSep" hidden> · </span><button class="lnk" id="barreja" title="Barreja l'ordre">barreja</button></span></div>
+  <div class="top"><span id="meta"></span><span><button class="lnk mat" id="material" title="Mostra les diapositives del tema" hidden>▤ material del tema</button><span id="materialSep" hidden> · </span><button class="lnk" id="reinicia" title="Esborra les respostes i el progrés de tot el tema">reinicia el tema</button> · <button class="lnk" id="barreja" title="Barreja l'ordre">barreja</button></span></div>
   <div class="punts" id="punts" aria-label="Preguntes de la sessió"></div>
   <p id="enunciat"></p>
   <div id="extra"></div>
@@ -139,6 +139,7 @@ textarea:focus{border-color:var(--blau2);outline:none}
   <div class="acc">
     <button class="pri" id="comprova">Comprova</button>
     <button class="lnk" id="veure">Veure la resposta</button>
+    <button class="lnk" id="esborra" title="Esborra la resposta i el progrés d'aquesta pregunta">Esborra la resposta</button>
   </div>
   <div id="feedback"></div>
   <div class="nav"><button id="ant">← Anterior</button><button id="seg">Següent →</button></div>
@@ -413,6 +414,16 @@ $('veure').onclick = () => {
   const cap = p.tipus === 'test' ? `<strong>${esc(p.opcions[p.correcta])}</strong>. ` : '';
   $('feedback').innerHTML = `<p class="model">${cap}${esc(p.resposta || (p.tipus === 'oberta' ? 'Aquesta pregunta encara no té resposta model. Revisa-la amb el tutor.' : ''))}</p>`;
   if (estats[p.id] !== 'ok') marca('rep');
+};
+// ---------- Esborrar una pregunta o un tema sencer ----------
+function esborraPregunta(p){ store.del('resp_' + p.id); delete estats[p.id]; }
+$('esborra').onclick = () => { const p = actual(); if (!p) return; esborraPregunta(p); store.set('estats', JSON.stringify(estats)); mostra(); pintaLinia(); };
+$('reinicia').onclick = () => {
+  const p = actual(); if (!p) return;
+  const t = codiTema(p), qs = ALL.filter(q => codiTema(q) === t);
+  if (!confirm(`Vols esborrar totes les respostes i el progrés del tema ${t} (${qs.length} preguntes)?\n\nNo es pot desfer.`)) return;
+  qs.forEach(esborraPregunta); store.set('estats', JSON.stringify(estats));
+  const j = llista.findIndex(q => codiTema(q) === t); idx = j >= 0 ? j : 0; mostra(); pintaLinia();
 };
 $('ant').onclick = () => { if (idx > 0){ idx--; mostra(); } };
 $('seg').onclick = () => { if (idx < llista.length - 1){ idx++; mostra(); } };
