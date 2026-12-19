@@ -6,14 +6,14 @@
 <title>PersonalityTrAIner</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--blau:#001489;--blau2:#2f4bff;--crema:#f5e1a4;--bg:#000;--ink:#f2f2f2;--mut:#7c7c84;--line:rgba(255,255,255,.09);--ok:#7fe3b4;--ko:#ff8a80;--rep:#f2c46d}
+:root{color-scheme:dark;--blau:#001489;--blau2:#2f4bff;--acc:#4f7dff;--rep:#ff9f5a;--bg:#000;--ink:#f2f2f2;--mut:#7c7c84;--line:rgba(255,255,255,.09);--ok:#7fe3b4;--ko:#ff8a80}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.65 Sora,system-ui,sans-serif;min-height:100vh}
 main{margin:0;padding:0 clamp(20px,3vw,48px) 40px}
 button,select,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
-:focus-visible{outline:1px solid var(--crema);outline-offset:3px;border-radius:4px}
-a{color:var(--crema)}
+:focus-visible{outline:1px solid var(--acc);outline-offset:3px;border-radius:4px}
+a{color:var(--acc)}
 .note{font-size:14px;color:var(--mut);margin:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -24,7 +24,7 @@ a{color:var(--crema)}
 <style>
 .barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}
 .barra strong{font-weight:400;font-size:14px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
-.barra strong::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--crema);box-shadow:0 0 8px rgba(245,225,164,.7)}
+.barra strong::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px rgba(79,125,255,.7)}
 #botons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 </style>
 <div class="barra">
@@ -33,19 +33,20 @@ a{color:var(--crema)}
 </div>
 
 <style>
-.linia{position:relative;display:flex;align-items:center;gap:0;overflow-x:auto;padding:14px 2px 6px;margin:0 0 6px;scrollbar-width:none}
-.linia::before{content:"";position:absolute;left:0;right:0;top:21px;height:1px;background:var(--line)}
-.ses{position:relative;flex:1 0 34px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#4a4a50;font-size:11px;min-height:36px}
-.ses .pt{width:14px;height:14px;border-radius:50%;background:radial-gradient(var(--bg) 52%,transparent 54%),conic-gradient(#55555c calc(var(--p)*1%),#26262a 0)}
-.ses[aria-current=true]{color:var(--crema)}
-.ses[aria-current=true] .pt{background:radial-gradient(var(--bg) 52%,transparent 54%),conic-gradient(var(--crema) calc(var(--p)*1%),rgba(245,225,164,.28) 0)}
+.linia{position:relative;display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding:14px 2px 6px;margin:0 0 6px;scrollbar-width:none}
+.linia::before{content:"";position:absolute;left:0;right:0;top:23px;height:1px;background:var(--line)}
+.ses{position:relative;flex:1 0 40px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#4a4a50;font-size:11px;min-height:36px}
+.ses .pt{width:18px;height:18px;border-radius:50%;background:radial-gradient(var(--bg) 50%,transparent 52%),conic-gradient(#9a9aa2 calc(var(--p)*1%),#2a2a2e 0)}
+.ses small{font-size:10px;color:#55555c}
+.ses[aria-current=true],.ses[aria-current=true] small{color:var(--acc)}
+.ses[aria-current=true] .pt{background:radial-gradient(var(--bg) 50%,transparent 52%),conic-gradient(var(--acc) calc(var(--p)*1%),rgba(79,125,255,.25) 0)}
 .ses.buida{cursor:default;opacity:.45}
 .ses:not(.buida):not([aria-current=true]):hover{color:var(--mut)}
 .avui{position:absolute;top:13px;width:1px;height:17px;background:#4a4a50}
 .contingut{display:flex;flex-wrap:wrap;gap:2px 22px;font-size:13px;color:#4a4a50;margin:0 0 30px}
 .contingut button{font-size:13px;text-align:left;min-height:28px}
 .contingut button:hover{color:var(--mut)}
-.contingut button.on{color:var(--crema)}
+.contingut button.on{color:var(--acc)}
 .contingut .cap{color:var(--mut)}
 </style>
 <nav class="linia" id="linia" aria-label="Sessions del curs"></nav>
@@ -60,30 +61,30 @@ a{color:var(--crema)}
 .punts button{flex:1;height:14px;padding:0;position:relative}
 .punts button::after{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:rgba(255,255,255,.14)}
 .punts button.ok::after{background:var(--ok)}.punts button.ko::after{background:var(--ko)}.punts button.rep::after{background:var(--rep)}
-.punts button.actual::after{top:4px;height:6px;background:var(--crema)}
+.punts button.actual::after{top:4px;height:6px;background:var(--acc)}
 .punts button:hover::after{background:var(--ink)}
 #tema{font-size:12px;color:var(--mut);margin:0 0 6px}
 #enunciat{font-size:clamp(20px,1.8vw,25px);font-weight:300;line-height:1.4;margin:0 0 20px;letter-spacing:-.01em}
 .dades{border-collapse:collapse;margin:0 0 18px;font-size:14px}.dades th,.dades td{padding:6px 18px 6px 0;text-align:left;border-bottom:1px solid var(--line)}.dades th{color:var(--mut);font-weight:400}
-.ajuda{margin:0 0 18px;font-size:13px;color:var(--mut)}.ajuda summary{cursor:pointer}.ajuda summary:hover{color:var(--crema)}.ajuda p{margin:8px 0 0}
+.ajuda{margin:0 0 18px;font-size:13px;color:var(--mut)}.ajuda summary{cursor:pointer}.ajuda summary:hover{color:var(--acc)}.ajuda p{margin:8px 0 0}
 .opt{display:flex;gap:12px;align-items:center;padding:7px 0;cursor:pointer;color:#bdbdc4;transition:color .15s}
 .opt:hover{color:var(--ink)}
-.opt input{accent-color:var(--crema);margin:0}
-.opt:has(input:checked){color:var(--crema)}
+.opt input{accent-color:var(--acc);margin:0}
+.opt:has(input:checked){color:var(--acc)}
 .opt.ok,.opt.ok:has(input:checked){color:var(--ok)}.opt.ko,.opt.ko:has(input:checked){color:var(--ko)}
 textarea{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;resize:vertical;font-size:16px}
 textarea:focus{border-color:var(--blau2);outline:none}
 .acc{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:20px}
-.pri{color:var(--crema);min-height:44px;font-weight:400;font-size:15px}
+.pri{color:var(--acc);min-height:44px;font-weight:400;font-size:15px}
 .pri:hover{text-decoration:underline;text-underline-offset:4px}.pri::after{content:' →'}
 .lnk{color:var(--mut);font-size:14px;min-height:44px}
 .lnk:hover{color:var(--ink)}
 #feedback{margin-top:16px;font-size:15px}#feedback .ok{color:var(--ok)}#feedback .ko{color:var(--ko)}
 #feedback .auto{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:6px}
 #feedback .auto button{font-size:14px;min-height:36px}#feedback .auto .a{color:var(--ok)}#feedback .auto .r{color:var(--rep)}
-.model{border-left:1px solid var(--crema);padding-left:14px;color:#cfcfd4}
+.model{border-left:1px solid var(--acc);padding-left:14px;color:#cfcfd4}
 .nav{display:flex;justify-content:space-between;margin-top:20px}
-.nav button{color:var(--mut);min-height:44px;font-size:14px}.nav button:hover{color:var(--crema)}.nav button:disabled{visibility:hidden}
+.nav button{color:var(--mut);min-height:44px;font-size:14px}.nav button:hover{color:var(--acc)}.nav button:disabled{visibility:hidden}
 </style>
 <div class="cols">
 <section>
@@ -101,9 +102,9 @@ textarea:focus{border-color:var(--blau2);outline:none}
 </section>
 
 <style>
-h2{font-size:13px;font-weight:400;margin:0 0 8px;color:var(--crema);letter-spacing:.04em}
+h2{font-size:13px;font-weight:400;margin:0 0 8px;color:var(--acc);letter-spacing:.04em}
 #cfgbox summary{cursor:pointer;font-size:13px;color:var(--mut);list-style:none;min-height:32px}
-#cfgbox summary:hover{color:var(--crema)}
+#cfgbox summary:hover{color:var(--acc)}
 #cfgbox summary::-webkit-details-marker{display:none}
 .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:14px 0 8px}
 .cfg select,.cfg input{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;min-height:44px;font-size:16px;width:100%}
@@ -111,12 +112,12 @@ h2{font-size:13px;font-weight:400;margin:0 0 8px;color:var(--crema);letter-spaci
 #xat{display:flex;flex-direction:column;gap:14px;margin:20px 0;min-height:120px}
 .msg{font-size:15px;overflow-wrap:anywhere}.msg p{margin:0 0 6px}.msg p:last-child{margin:0}
 .msg.u{align-self:flex-end;background:rgba(0,20,137,.35);border-radius:12px;padding:10px 14px;max-width:85%}
-.msg.a{border-left:1px solid var(--crema);padding-left:14px}
+.msg.a{border-left:1px solid var(--acc);padding-left:14px}
 .msg.e{color:var(--ko);font-size:13px}.msg.w{color:var(--mut)}
 #formXat{display:flex;gap:10px;align-items:flex-end}
 #formXat textarea{min-height:48px}
 #formXat .pri{white-space:nowrap}
-.ext{margin-top:24px;font-size:13px}.ext a{color:var(--mut)}.ext a:hover,.lnk2:hover{color:var(--crema)}.lnk2{color:var(--mut);font-size:13px;text-decoration:underline}
+.ext{margin-top:24px;font-size:13px}.ext a{color:var(--mut)}.ext a:hover,.lnk2:hover{color:var(--acc)}.lnk2{color:var(--mut);font-size:13px;text-decoration:underline}
 </style>
 <section class="tutor">
   <h2>Tutor socràtic</h2>
@@ -150,10 +151,14 @@ h2{font-size:13px;font-weight:400;margin:0 0 8px;color:var(--crema);letter-spaci
 <footer id="peu" style="margin-top:40px;font-size:12px;color:var(--mut)"></footer>
 </main>
 
-<script src="preguntes.js"></script>
 <script>
-// Carrega un fitxer de preguntes per a cada tema de les sessions (temes/1.1.js, temes/1.2.js...)
-for (const s of (window.CONFIG && window.CONFIG.sessions) || []) for (const t of s.temes || []) document.write('<script src="temes/' + t + '.js" onerror="this.remove()"><\/script>');
+// Carrega sempre la versió més nova dels fitxers (evita que el navegador en faci servir una de vella)
+window.V = Math.floor(Date.now() / 60000);
+document.write('<script src="preguntes.js?v=' + V + '"><\/script>');
+</script>
+<script>
+// Un fitxer de preguntes per a cada tema de les sessions (temes/1.1.js, temes/1.2.js...)
+for (const s of (window.CONFIG && window.CONFIG.sessions) || []) for (const t of s.temes || []) document.write('<script src="temes/' + t + '.js?v=' + V + '" onerror="this.remove()"><\/script>');
 </script>
 <script>
 {
@@ -190,7 +195,7 @@ function pintaLinia(){
   const avui = new Date();
   $('linia').innerHTML = SES.map((s, i) => {
     const buida = !s.simulacre && !s.qs.length;
-    return `<button class="ses${buida ? ' buida' : ''}" data-i="${i}" ${buida ? 'disabled' : ''} aria-current="${i === sesIdx}" title="Sessió ${s.num} · ${esc(s.data)} · ${esc(s.titol || (s.temes || []).join(', '))}${buida ? '' : ' · ' + pct(s) + '%'}"><span class="pt" style="--p:${pct(s)}"></span>${s.num}</button>`;
+    return `<button class="ses${buida ? ' buida' : ''}" data-i="${i}" ${buida ? 'disabled' : ''} aria-current="${i === sesIdx}" title="Sessió ${s.num} · ${esc(s.data)} · ${esc(s.titol || (s.temes || []).join(', '))}${buida ? '' : ' · ' + pct(s) + '%'}"><span class="pt" style="--p:${pct(s)}"></span>${s.num}${buida ? '' : `<small>${pct(s)}%</small>`}</button>`;
   }).join('');
   const k = SES.findIndex(s => s.dia && s.dia > avui);
   if (k > 0){ const b = $('linia').children[k]; const m = document.createElement('div'); m.className = 'avui'; m.title = 'Avui'; m.style.left = (b.offsetLeft - 1) + 'px'; $('linia').appendChild(m); }
