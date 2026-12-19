@@ -290,42 +290,31 @@ PREGUNTA (tema: ${p.tema || '—'})
 ${p.enunciat}${p.dades ? '\nDades:\n' + p.dades.map(x => x.join(' | ')).join('\n') : ''}${p.ajuda ? '\nNota: ' + p.ajuda : ''}
 
 RESPOSTA MODEL DEL PROFESSOR (confidencial)
-${p.resposta || "(No n'hi ha. Valora-la segons el coneixement acadèmic consolidat de l'assignatura i indica-ho al comentari.)"}
+${p.resposta || "(No n'hi ha. Valora-la segons el coneixement acadèmic consolidat de l'assignatura.)"}
 ${p.pistes ? 'Notes del professor: ' + p.pistes : ''}
 
 RESPOSTA DE L'ESTUDIANT
 ${r}
 
 Retorna NOMÉS un objecte JSON, sense cap altre text:
-{"nivell":"completa|parcial|diferent|insuficient","encerts":["..."],"falten":["..."],"comentari":"..."}
-- "completa": hi són totes les idees clau de la resposta model.
-- "parcial": va ben encaminada però hi falten elements o en confon algun.
-- "diferent": respon una altra cosa o amb un enfocament diferent del que esperava el professor.
-- "insuficient": massa breu, buida o incorrecta.
-- "encerts": de 0 a 3 idees correctes que ha dit l'estudiant, resumides breument.
-- "falten": de 0 a 4 elements que falten o són erronis. Formula'ls com a pista o pregunta que orienti sense donar la resposta (per exemple: "Què diu la teoria sobre l'origen d'aquests trets?"). Si hi ha un error conceptual, assenyala on és sense corregir-lo del tot.
-- "comentari": 1 o 2 frases. Si el nivell és "diferent", explica quin TIPUS de resposta esperava el professor (per exemple, una comparació entre dues perspectives, un exemple aplicat, una definició amb els seus components) sense donar-ne el contingut.`;
+{"encaminada":true|false,"falten":true|false,"detall":["..."]}
+- "encaminada": true si la resposta va en la direcció del que esperava el professor; false si és incorrecta, respon una altra cosa o és massa pobra.
+- "falten": true si hi falta algun element clau de la resposta model (o n'hi ha algun d'erroni); false si hi són tots.
+- "detall": de 0 a 4 elements que falten, en poques paraules. L'estudiant NO el veurà: només el farà servir el tutor.`;
 }
 function llegeixJSON(t){
   const m = String(t).match(/\{[\s\S]*\}/); if (!m) return null;
   try { return JSON.parse(m[0]); } catch(e){ return null; }
 }
-const NIVELL = {
-  completa:{cls:'ok', txt:'✓ Resposta completa.', estat:'ok'},
-  parcial:{cls:'rep', txt:'Va ben encaminada, però hi falten elements.', estat:'rep'},
-  diferent:{cls:'ko', txt:'El professor esperava un altre tipus de resposta.', estat:'ko'},
-  insuficient:{cls:'ko', txt:'Encara és insuficient.', estat:'ko'}
-};
 function pintaCorreccio(c){
-  const n = NIVELL[c.nivell] || NIVELL.parcial;
-  const llista = (a, cap) => Array.isArray(a) && a.length ? `<p class="cap2">${cap}</p><ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-  $('feedback').innerHTML = `<div class="corr"><p class="${n.cls}">${n.txt}</p>${c.comentari ? `<p>${esc(c.comentari)}</p>` : ''}`
-    + llista(c.encerts, 'El que tens bé') + llista(c.falten, c.nivell === 'completa' ? 'Per afinar-la encara més' : 'Pensa-hi')
-    + `<div class="auto">${c.nivell === 'completa' ? '' : '<button class="r" id="reintenta">Completa la resposta i torna a comprovar</button>'}<button class="a2" id="parla">Parla'n amb el tutor →</button></div></div>`;
-  $('reintenta') && ($('reintenta').onclick = () => { const t = $('oberta'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); });
+  const enc = c.encaminada === true || c.encaminada === 'true', fal = !(c.falten === false || c.falten === 'false');
+  const [cls, txt, est] = !enc ? ['ko', 'No va ben encaminada.', 'ko']
+    : fal ? ['rep', 'Va ben encaminada, però hi falten elements.', 'rep']
+    : ['ok', '✓ Va ben encaminada i no hi falta cap element.', 'ok'];
+  $('feedback').innerHTML = `<div class="corr"><p class="${cls}">${txt}</p><div class="auto"><button class="a2" id="parla">Parla'n amb el tutor →</button></div></div>`;
   $('parla').onclick = () => envia(primerMissatge());
   const p = actual();
-  if (n.estat === 'ok') marca('ok'); else if (estats[p.id] !== 'ok') marca(n.estat);
+  if (est === 'ok') marca('ok'); else if (estats[p.id] !== 'ok') marca(est);
 }
 async function corregeix(){
   const p = actual(), r = respostaAlumne();
@@ -341,7 +330,7 @@ async function corregeix(){
     clearInterval(rell);
     if (actual() !== p) return;
     const c = llegeixJSON(t);
-    if (!c || !c.nivell){ $('feedback').innerHTML = `<div class="corr"><p>${md(t)}</p></div>`; return; }
+    if (!c || c.encaminada == null){ $('feedback').innerHTML = '<span class="ko">No s\'ha pogut corregir. Torna-ho a provar.</span>'; return; }
     correccio = {id:p.id, ...c};
     pintaCorreccio(c);
   } catch(e){ clearInterval(rell); $('feedback').innerHTML = `<span class="ko">${esc(e.message)}</span>`; }
@@ -393,11 +382,11 @@ ${p.enunciat}${p.dades ? '\nDades:\n' + p.dades.map(r => r.join(' | ')).join('\n
 
 INFORMACIÓ RESERVADA PER AL TUTOR (no la copiïs literalment a l'estudiant)
 Resposta model: ${p.resposta || '—'}
-Notes del professor: ${p.pistes || '—'}`;
+Notes del professor: ${p.pistes || '—'}${correccio && correccio.id === p.id && (correccio.detall || []).length ? '\nElements que la correcció automàtica ha detectat que falten a la resposta de l\'estudiant (no els hi diguis directament; guia\'l perquè els descobreixi): ' + correccio.detall.join(' / ') : ''}`;
 }
 function primerMissatge(){
   const r = respostaAlumne();
-  const c = correccio && correccio.id === actual().id ? `(La correcció automàtica diu: ${correccio.nivell}.${(correccio.falten || []).length ? ' Em falta: ' + correccio.falten.join(' / ') : ''}) ` : '';
+  const c = correccio && correccio.id === actual().id ? `(Correcció automàtica: ${correccio.encaminada ? 'va ben encaminada' : 'no va ben encaminada'}${correccio.falten ? ', hi falten elements' : ''}.) ` : '';
   return r ? `La meva resposta és: ${r}\n${comprovada && actual().tipus === 'test' ? '(Ja l\'he comprovada.) ' : ''}${c}Ajuda'm a revisar-la i a entendre-ho millor.`
            : 'Encara no sé com respondre aquesta pregunta. Ajuda\'m a començar.';
 }
