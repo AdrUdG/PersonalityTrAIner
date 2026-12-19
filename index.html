@@ -28,12 +28,12 @@ a{color:var(--acc)}
 .barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
 .barra strong{font-weight:500;font-size:15px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
 .barra strong::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px rgba(79,125,255,.7)}
-#botons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#botons{display:flex;flex-wrap:wrap;gap:8px 36px;align-items:center}
 .mode{font-size:13px;color:var(--mut);min-height:36px}.mode:hover{color:var(--acc)}
 </style>
 <div class="barra">
   <strong id="nom"></strong>
-  <nav id="botons" aria-label="Menú"><!-- Aquí aniran els botons futurs --><button class="mode" id="surt" type="button" hidden>Surt</button><button class="mode" id="modeBtn" type="button"></button></nav>
+  <nav id="botons" aria-label="Menú"><!-- Aquí aniran els botons futurs --><button class="mode" id="modeBtn" type="button"></button><button class="mode" id="surt" type="button" hidden>Surt ⏻</button></nav>
 </div>
 
 <style>
