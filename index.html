@@ -86,7 +86,7 @@ textarea:focus{border-color:var(--blau2);outline:none}
 #feedback{margin-top:16px;font-size:15px}#feedback .ok{color:var(--ok)}#feedback .ko{color:var(--ko)}
 #feedback .auto{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:6px}
 #feedback .auto button{font-size:14px;min-height:36px}#feedback .auto .a2{color:var(--acc)}#feedback .auto .r{color:var(--mut)}#feedback .auto .r:hover{color:var(--ink)}
-.corr{border-left:1px solid var(--line);padding-left:14px}.corr p{margin:0 0 6px}.corr .rep{color:var(--rep)}.corr .cap2{font-size:12px;color:var(--mut);margin:10px 0 2px}.corr ul{margin:0;padding-left:18px;color:var(--soft)}.corr li{margin:2px 0}
+.corr{border-left:1px solid var(--line);padding-left:14px}.corr p{margin:0 0 6px}.corr .rep{color:var(--rep)}.corr .gb{color:var(--acc)}.corr .cap2{font-size:12px;color:var(--mut);margin:10px 0 2px}.corr ul{margin:0;padding-left:18px;color:var(--soft)}.corr li{margin:2px 0}
 .model{border-left:1px solid var(--acc);padding-left:14px;color:var(--soft2)}
 .nav{display:flex;justify-content:space-between;margin-top:20px}
 .nav button{color:var(--mut);min-height:44px;font-size:14px}.nav button:hover{color:var(--acc)}.nav button:disabled{visibility:hidden}
@@ -297,20 +297,25 @@ RESPOSTA DE L'ESTUDIANT
 ${r}
 
 Retorna NOMÉS un objecte JSON, sense cap altre text:
-{"encaminada":true|false,"falten":true|false,"detall":["..."]}
-- "encaminada": true si la resposta va en la direcció del que esperava el professor; false si és incorrecta, respon una altra cosa o és massa pobra.
-- "falten": true si hi falta algun element clau de la resposta model (o n'hi ha algun d'erroni); false si hi són tots.
-- "detall": de 0 a 4 elements que falten, en poques paraules. L'estudiant NO el veurà: només el farà servir el tutor.`;
+{"nivell":"correcta|gairebe|falten|incorrecta","detall":["..."]}
+- "correcta": hi són tots els elements clau de la resposta model.
+- "gairebe": va ben encaminada i només hi falta algun element (un o dos de secundaris).
+- "falten": va en la bona direcció però hi falten força elements clau.
+- "incorrecta": és incorrecta, respon una altra cosa o és massa pobra.
+- "detall": de 0 a 4 elements que falten o són erronis, en poques paraules. L'estudiant NO el veurà: només el farà servir el tutor.`;
 }
 function llegeixJSON(t){
   const m = String(t).match(/\{[\s\S]*\}/); if (!m) return null;
   try { return JSON.parse(m[0]); } catch(e){ return null; }
 }
+const NIVELLS = {
+  correcta:['ok', '✓ Correcte!', 'ok'],
+  gairebe:['gb', 'Va ben encaminada, però encara hi falten elements.', 'rep'],
+  falten:['rep', 'Falten força elements.', 'rep'],
+  incorrecta:['ko', 'La resposta no és correcta.', 'ko']
+};
 function pintaCorreccio(c){
-  const enc = c.encaminada === true || c.encaminada === 'true', fal = !(c.falten === false || c.falten === 'false');
-  const [cls, txt, est] = !enc ? ['ko', 'No va ben encaminada.', 'ko']
-    : fal ? ['rep', 'Va ben encaminada, però hi falten elements.', 'rep']
-    : ['ok', '✓ Va ben encaminada i no hi falta cap element.', 'ok'];
+  const [cls, txt, est] = NIVELLS[c.nivell] || NIVELLS.falten;
   $('feedback').innerHTML = `<div class="corr"><p class="${cls}">${txt}</p><div class="auto"><button class="a2" id="parla">Parla'n amb el tutor →</button></div></div>`;
   $('parla').onclick = () => envia(primerMissatge());
   const p = actual();
@@ -330,7 +335,7 @@ async function corregeix(){
     clearInterval(rell);
     if (actual() !== p) return;
     const c = llegeixJSON(t);
-    if (!c || c.encaminada == null){ $('feedback').innerHTML = '<span class="ko">No s\'ha pogut corregir. Torna-ho a provar.</span>'; return; }
+    if (!c || !NIVELLS[c.nivell]){ $('feedback').innerHTML = '<span class="ko">No s\'ha pogut corregir. Torna-ho a provar.</span>'; return; }
     correccio = {id:p.id, ...c};
     pintaCorreccio(c);
   } catch(e){ clearInterval(rell); $('feedback').innerHTML = `<span class="ko">${esc(e.message)}</span>`; }
@@ -386,7 +391,7 @@ Notes del professor: ${p.pistes || '—'}${correccio && correccio.id === p.id &&
 }
 function primerMissatge(){
   const r = respostaAlumne();
-  const c = correccio && correccio.id === actual().id ? `(Correcció automàtica: ${correccio.encaminada ? 'va ben encaminada' : 'no va ben encaminada'}${correccio.falten ? ', hi falten elements' : ''}.) ` : '';
+  const c = correccio && correccio.id === actual().id ? `(Correcció automàtica: ${NIVELLS[correccio.nivell][1]}) ` : '';
   return r ? `La meva resposta és: ${r}\n${comprovada && actual().tipus === 'test' ? '(Ja l\'he comprovada.) ' : ''}${c}Ajuda'm a revisar-la i a entendre-ho millor.`
            : 'Encara no sé com respondre aquesta pregunta. Ajuda\'m a començar.';
 }
