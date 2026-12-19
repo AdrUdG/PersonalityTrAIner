@@ -6,7 +6,8 @@
 <title>PersonalityTrAIner</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--blau:#001489;--blau2:#2f4bff;--acc:#4f7dff;--rep:#ff9f5a;--bg:#000;--ink:#f2f2f2;--mut:#7c7c84;--line:rgba(255,255,255,.09);--ok:#7fe3b4;--ko:#ff8a80}
+:root{color-scheme:dark;--blau:#001489;--blau2:#2f4bff;--acc:#4f7dff;--rep:#ff9f5a;--bg:#000;--ink:#f2f2f2;--mut:#7c7c84;--line:rgba(255,255,255,.09);--ok:#7fe3b4;--ko:#ff8a80;--dim:#4a4a50;--dim2:#55555c;--fill:#9a9aa2;--track:#2a2a2e;--soft:#bdbdc4;--soft2:#cfcfd4;--panel:#111;--stroke:rgba(255,255,255,.14);--bubble:rgba(0,20,137,.35);--glow:rgba(79,125,255,.25)}
+:root[data-tema=clar]{color-scheme:light;--blau2:#2f5bea;--acc:#2f5bea;--rep:#d9731a;--bg:#fff;--ink:#16161a;--mut:#6b6b73;--line:rgba(0,0,0,.1);--ok:#1a8a55;--ko:#d03b30;--dim:#9a9aa2;--dim2:#8e8e96;--fill:#7c7c84;--track:#e6e6ea;--soft:#3c3c44;--soft2:#3c3c44;--panel:#fff;--stroke:rgba(0,0,0,.15);--bubble:rgba(47,91,234,.1);--glow:rgba(47,91,234,.2)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.65 Sora,system-ui,sans-serif;min-height:100vh}
 main{margin:0;padding:0 clamp(20px,3vw,48px) 40px}
@@ -17,6 +18,7 @@ a{color:var(--acc)}
 .note{font-size:14px;color:var(--mut);margin:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script>try{document.documentElement.dataset.tema=localStorage.getItem('tema')||'fosc'}catch(e){}</script>
 </head>
 <body>
 <main>
@@ -26,28 +28,30 @@ a{color:var(--acc)}
 .barra strong{font-weight:400;font-size:14px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
 .barra strong::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px rgba(79,125,255,.7)}
 #botons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mode{font-size:13px;color:var(--mut);min-height:36px}.mode:hover{color:var(--acc)}
 </style>
 <div class="barra">
   <strong id="nom"></strong>
-  <nav id="botons" aria-label="Menú"><!-- Aquí aniran els botons futurs --></nav>
+  <nav id="botons" aria-label="Menú"><!-- Aquí aniran els botons futurs --><button class="mode" id="modeBtn" type="button"></button></nav>
 </div>
 
 <style>
 .linia{position:relative;display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding:14px 2px 6px;margin:0 0 6px;scrollbar-width:none}
 .linia::before{content:"";position:absolute;left:0;right:0;top:23px;height:1px;background:var(--line)}
-.ses{position:relative;flex:1 0 40px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#4a4a50;font-size:11px;min-height:36px}
-.ses .pt{width:18px;height:18px;border-radius:50%;background:radial-gradient(var(--bg) 50%,transparent 52%),conic-gradient(#9a9aa2 calc(var(--p)*1%),#2a2a2e 0)}
-.ses small{font-size:10px;color:#55555c}
+.ses{position:relative;flex:1 0 40px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--dim);font-size:11px;min-height:36px}
+.ses .pt{width:18px;height:18px;border-radius:50%;background:radial-gradient(var(--bg) 50%,transparent 52%),conic-gradient(var(--fill) calc(var(--p)*1%),var(--track) 0)}
+.ses small{font-size:10px;color:var(--dim2)}
 .ses[aria-current=true],.ses[aria-current=true] small{color:var(--acc)}
-.ses[aria-current=true] .pt{background:radial-gradient(var(--bg) 50%,transparent 52%),conic-gradient(var(--acc) calc(var(--p)*1%),rgba(79,125,255,.25) 0)}
+.ses[aria-current=true] .pt{background:radial-gradient(var(--bg) 50%,transparent 52%),conic-gradient(var(--acc) calc(var(--p)*1%),var(--glow) 0)}
 .ses.buida{cursor:default;opacity:.45}
 .ses:not(.buida):not([aria-current=true]):hover{color:var(--mut)}
-.avui{position:absolute;top:13px;width:1px;height:17px;background:#4a4a50}
-.contingut{display:flex;flex-wrap:wrap;gap:2px 22px;font-size:13px;color:#4a4a50;margin:0 0 30px}
+.avui{position:absolute;top:13px;width:1px;height:17px;background:var(--dim)}
+.contingut{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:2px 28px;font-size:13px;line-height:1.4;color:var(--dim);margin:0 0 30px}
+.contingut .tms{display:flex;flex-wrap:wrap;gap:0 22px}
 .contingut button{font-size:13px;text-align:left;min-height:28px}
 .contingut button:hover{color:var(--mut)}
 .contingut button.on{color:var(--acc)}
-.contingut .cap{color:var(--mut)}
+.contingut .cap{color:var(--mut);display:inline-flex;align-items:center;min-height:28px}
 </style>
 <nav class="linia" id="linia" aria-label="Sessions del curs"></nav>
 <div class="contingut" id="contingut"></div>
@@ -55,11 +59,11 @@ a{color:var(--acc)}
 <style>
 .cols{display:grid;gap:48px}
 @media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:start}.cols>section:first-child{padding-right:clamp(32px,4vw,72px)}.tutor{border-left:1px solid var(--line);padding-left:clamp(32px,4vw,72px)}}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px;color:#4a4a50;letter-spacing:.02em}
-.top .lnk{min-height:auto;font-size:12px;color:#4a4a50}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px;color:var(--dim);letter-spacing:.02em}
+.top .lnk{min-height:auto;font-size:12px;color:var(--dim)}
 .punts{display:flex;gap:2px;margin:10px 0 28px}
 .punts button{flex:1;height:14px;padding:0;position:relative}
-.punts button::after{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:rgba(255,255,255,.14)}
+.punts button::after{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--stroke)}
 .punts button.ok::after{background:var(--ok)}.punts button.ko::after{background:var(--ko)}.punts button.rep::after{background:var(--rep)}
 .punts button.actual::after{top:4px;height:6px;background:var(--acc)}
 .punts button:hover::after{background:var(--ink)}
@@ -67,7 +71,7 @@ a{color:var(--acc)}
 #enunciat{font-size:clamp(20px,1.8vw,25px);font-weight:300;line-height:1.4;margin:0 0 20px;letter-spacing:-.01em}
 .dades{border-collapse:collapse;margin:0 0 18px;font-size:14px}.dades th,.dades td{padding:6px 18px 6px 0;text-align:left;border-bottom:1px solid var(--line)}.dades th{color:var(--mut);font-weight:400}
 .ajuda{margin:0 0 18px;font-size:13px;color:var(--mut)}.ajuda summary{cursor:pointer}.ajuda summary:hover{color:var(--acc)}.ajuda p{margin:8px 0 0}
-.opt{display:flex;gap:12px;align-items:center;padding:7px 0;cursor:pointer;color:#bdbdc4;transition:color .15s}
+.opt{display:flex;gap:12px;align-items:center;padding:7px 0;cursor:pointer;color:var(--soft);transition:color .15s}
 .opt:hover{color:var(--ink)}
 .opt input{accent-color:var(--acc);margin:0}
 .opt:has(input:checked){color:var(--acc)}
@@ -82,7 +86,7 @@ textarea:focus{border-color:var(--blau2);outline:none}
 #feedback{margin-top:16px;font-size:15px}#feedback .ok{color:var(--ok)}#feedback .ko{color:var(--ko)}
 #feedback .auto{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:6px}
 #feedback .auto button{font-size:14px;min-height:36px}#feedback .auto .a{color:var(--ok)}#feedback .auto .r{color:var(--rep)}
-.model{border-left:1px solid var(--acc);padding-left:14px;color:#cfcfd4}
+.model{border-left:1px solid var(--acc);padding-left:14px;color:var(--soft2)}
 .nav{display:flex;justify-content:space-between;margin-top:20px}
 .nav button{color:var(--mut);min-height:44px;font-size:14px}.nav button:hover{color:var(--acc)}.nav button:disabled{visibility:hidden}
 </style>
@@ -108,15 +112,18 @@ h2{font-size:13px;font-weight:400;margin:0 0 8px;color:var(--acc);letter-spacing
 #cfgbox summary::-webkit-details-marker{display:none}
 .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:14px 0 8px}
 .cfg select,.cfg input{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;min-height:44px;font-size:16px;width:100%}
-.cfg option{background:#111}
+.cfg option{background:var(--panel)}
 #xat{display:flex;flex-direction:column;gap:14px;margin:20px 0;min-height:120px}
 .msg{font-size:15px;overflow-wrap:anywhere}.msg p{margin:0 0 6px}.msg p:last-child{margin:0}
-.msg.u{align-self:flex-end;background:rgba(0,20,137,.35);border-radius:12px;padding:10px 14px;max-width:85%}
+.msg.u{align-self:flex-end;background:var(--bubble);border-radius:12px;padding:10px 14px;max-width:85%}
 .msg.a{border-left:1px solid var(--acc);padding-left:14px}
 .msg.e{color:var(--ko);font-size:13px}.msg.w{color:var(--mut)}
+.sep{font-size:12px;color:var(--dim2);border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
 #formXat{display:flex;gap:10px;align-items:flex-end}
 #formXat textarea{min-height:48px}
 #formXat .pri{white-space:nowrap}
+.guia{margin:14px 0 10px;padding-left:20px;font-size:14px;color:var(--soft)}.guia li{margin-bottom:6px}.guia code{color:var(--acc)}
+#resultat.ok{color:var(--ok)}#resultat.ko{color:var(--ko)}
 .ext{margin-top:24px;font-size:13px}.ext a{color:var(--mut)}.ext a:hover,.lnk2:hover{color:var(--acc)}.lnk2{color:var(--mut);font-size:13px;text-decoration:underline}
 </style>
 <section class="tutor">
@@ -134,8 +141,14 @@ h2{font-size:13px;font-weight:400;margin:0 0 8px;color:var(--acc);letter-spacing
       <input id="clau" type="password" autocomplete="off" placeholder="Enganxa la teva clau d'API" aria-label="Clau d'API">
     </div>
     <datalist id="models"></datalist>
+    <ol class="guia" id="guia">
+      <li>Entra a <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> amb el teu compte de Google. És gratuït.</li>
+      <li>Prem <b>Create API key</b> i copia la clau que apareix (comença per <code>AIza</code>).</li>
+      <li>Enganxa-la al camp «Clau d'API» de dalt i prem <b>Prova la connexió</b>.</li>
+    </ol>
     <label class="note"><input type="checkbox" id="recorda"> Recorda la clau en aquest navegador</label>
     <p class="note" id="ajuda" style="margin-top:6px"></p>
+    <div class="acc" style="margin-top:10px"><button class="pri" id="prova" type="button">Prova la connexió</button><span class="note" id="resultat" aria-live="polite"></span></div>
   </details>
   <div id="xat" aria-live="polite"></div>
   <form id="formXat">
@@ -205,8 +218,8 @@ const NOMTEMA = {}; ALL.forEach(p => { NOMTEMA[codiTema(p)] = String(p.tema || '
 function pintaContingut(){
   const s = SES[sesIdx], tAct = actual() ? codiTema(actual()) : '';
   const cap = `<span class="cap">Sessió ${s.num} · ${esc(s.data)} · ${pct(s)}%</span>`;
-  $('contingut').innerHTML = cap + (s.simulacre ? `<button class="on">${esc(s.titol || 'Simulacre')}</button>` :
-    s.temes.map(t => `<button data-t="${t}" class="${t === tAct ? 'on' : ''}">${t} ${esc(NOMTEMA[t] || '')}</button>`).join(''));
+  $('contingut').innerHTML = cap + '<div class="tms">' + (s.simulacre ? `<button class="on">${esc(s.titol || 'Simulacre')}</button>` :
+    s.temes.map(t => `<button data-t="${t}" class="${t === tAct ? 'on' : ''}">${t} ${esc(NOMTEMA[t] || '')}</button>`).join('')) + '</div>';
 }
 $('contingut').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; const j = llista.findIndex(p => codiTema(p) === b.dataset.t); if (j >= 0){ idx = j; mostra(); } });
 $('linia').addEventListener('click', e => { const b = e.target.closest('.ses'); if (!b || b.disabled) return; triaSessio(+b.dataset.i); });
@@ -230,7 +243,7 @@ $('punts').addEventListener('click', e => { const b = e.target.closest('button')
 
 function mostra(){
   const p = actual(), s = SES[sesIdx];
-  xat = []; comprovada = false; pintaXat(); $('feedback').innerHTML = ''; $('copiat').textContent = '';
+  comprovada = false; if (p) marcaPregunta(p); pintaXat(); $('feedback').innerHTML = ''; $('copiat').textContent = '';
   if (!p){ $('extra').innerHTML = ''; $('enunciat').textContent = s && s.simulacre ? 'El simulacre es farà amb les preguntes de les sessions ja fetes.' : 'No hi ha preguntes.'; $('resposta').innerHTML = ''; $('meta').textContent = ''; $('punts').innerHTML = ''; return; }
   $('meta').textContent = `${idx+1} / ${llista.length} · ${codiTema(p)} · ${p.tipus === 'test' ? 'test' : 'oberta'}`;
   $('enunciat').textContent = p.enunciat;
@@ -240,7 +253,7 @@ function mostra(){
     ? p.opcions.map((o,i) => `<label class="opt"><input type="radio" name="opt" value="${i}"><span>${esc(o)}</span></label>`).join('')
     : '<textarea id="oberta" rows="5" placeholder="Escriu la teva resposta…" aria-label="Resposta"></textarea>';
   const desat = store.get('resp_' + p.id);
-  if (desat != null){ if (p.tipus === 'test'){ const r = document.querySelector(`input[name=opt][value="${desat}"]`); if (r) r.checked = true; } else $('oberta').value = desat; }
+  if (desat != null && p.tipus !== 'test') $('oberta').value = desat;
   $('ant').disabled = idx === 0; $('seg').disabled = idx >= llista.length - 1;
   pintaPunts(); pintaContingut(); enllacos();
 }
@@ -308,6 +321,7 @@ COM HAS D'ACTUAR
 - Respostes curtes (unes 120 paraules com a màxim). Res de llistes llargues.
 - Basa't en coneixement acadèmic consolidat de psicologia de la personalitat. Si no n'estàs segur, digues-ho.
 - Mantén-te en el tema de l'assignatura.
+- La conversa pot venir de preguntes anteriors: centra't en la pregunta actual, però aprofita el que l'estudiant ja ha demostrat saber.
 ${C.instruccionsTutor ? '- ' + C.instruccionsTutor : ''}
 
 PREGUNTA QUE ESTÀ TREBALLANT L'ESTUDIANT (tema: ${p.tema || '—'})
@@ -338,7 +352,7 @@ $('copia').onclick = async () => {
 
 // ---------- Amb API: xat a la pàgina ----------
 const PROV = {
-  gemini:{models:['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'], ajuda:'Clau gratuïta a <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.'},
+  gemini:{models:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash'], ajuda:''},
   openai:{models:['gpt-5-mini','gpt-6.1-terra'], ajuda:'Clau a <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a> (cal saldo; ChatGPT Plus no inclou API).'},
   anthropic:{models:['claude-haiku-5-5','claude-sonnet-5-5'], ajuda:'Clau a <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (cal saldo; Claude Pro no inclou API).'},
   openrouter:{models:[], ajuda:'Clau a <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai</a>. Els models acabats en «:free» són gratuïts.'}
@@ -346,10 +360,10 @@ const PROV = {
 function carregaProv(){
   const pv = $('prov').value, d = PROV[pv];
   $('models').innerHTML = d.models.map(m => `<option value="${esc(m)}">`).join('');
-  $('model').value = store.get('model_' + pv) || d.models[0] || '';
+  $('model').value = (store.get('model_' + pv) !== 'gemini-3.8-flash' && store.get('model_' + pv)) || d.models[0] || '';
   $('model').placeholder = pv === 'openrouter' ? 'proveïdor/model:free' : 'Model';
   $('clau').value = store.get('clau_' + pv) || '';
-  $('ajuda').innerHTML = d.ajuda; estat();
+  $('ajuda').innerHTML = d.ajuda; $('guia').hidden = pv !== 'gemini'; $('resultat').textContent = ''; estat();
 }
 $('prov').onchange = () => { store.set('prov', $('prov').value); carregaProv(); };
 $('model').onchange = () => store.set('model_' + $('prov').value, $('model').value.trim());
@@ -361,25 +375,44 @@ $('recorda').onchange = () => {
 };
 function estat(){ $('estat').textContent = $('clau').value ? '● Connectat a ' + $('prov').selectedOptions[0].text.split(' (')[0] + ' · canviar' : 'Connecta el tutor amb la teva clau d\'API →'; }
 
-async function crida(){
-  const pv = $('prov').value, key = $('clau').value.trim(), model = $('model').value.trim(), sys = sistema();
+// La conversa continua entre preguntes: una línia separadora indica el canvi de pregunta
+const desaXat = () => store.set('xat', JSON.stringify(xat.slice(-60)));
+function marcaPregunta(p){
+  if (!xat.length) return;
+  const sep = {role:'sep', id:p.id, text:`${codiTema(p)} · ${p.enunciat}`};
+  if (xat[xat.length - 1].role === 'sep') xat[xat.length - 1] = sep; else xat.push(sep);
+  desaXat();
+}
+function historial(){
+  const out = []; let pref = '';
+  for (const m of xat){
+    if (m.role === 'sep'){ pref = `[Ara treballo una altra pregunta: ${m.text}]\n`; continue; }
+    const t = (m.role === 'user' ? pref : '') + m.text; if (m.role === 'user') pref = '';
+    if (out.length && out[out.length - 1].role === m.role) out[out.length - 1].text += '\n\n' + t; else out.push({role:m.role, text:t});
+  }
+  const r = out.slice(-30);
+  while (r.length && r[0].role !== 'user') r.shift();
+  return r;
+}
+async function crida(sys = sistema(), msgs = historial()){
+  const pv = $('prov').value, key = $('clau').value.trim(), model = $('model').value.trim();
   if (!key) throw new Error('Falta la clau d\'API.');
   if (!model) throw new Error('Falta el nom del model.');
   let url, headers = {'content-type':'application/json'}, body, llegeix;
   if (pv === 'anthropic'){
     url = 'https://api.anthropic.com/v1/messages';
     Object.assign(headers, {'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'});
-    body = {model, max_tokens:800, system:sys, messages:xat.map(m => ({role:m.role, content:m.text}))};
+    body = {model, max_tokens:800, system:sys, messages:msgs.map(m => ({role:m.role, content:m.text}))};
     llegeix = d => (d.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
   } else if (pv === 'gemini'){
     url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-    body = {systemInstruction:{parts:[{text:sys}]}, contents:xat.map(m => ({role:m.role === 'assistant' ? 'model' : 'user', parts:[{text:m.text}]})), generationConfig:{thinkingConfig:{thinkingLevel:'low'}}};
+    body = {systemInstruction:{parts:[{text:sys}]}, contents:msgs.map(m => ({role:m.role === 'assistant' ? 'model' : 'user', parts:[{text:m.text}]})), generationConfig:{thinkingConfig:{thinkingLevel:'low'}}};
     llegeix = d => (d.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
   } else {
     url = pv === 'openai' ? 'https://api.openai.com/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
     headers.authorization = 'Bearer ' + key;
     if (pv === 'openrouter'){ headers['HTTP-Referer'] = location.origin; headers['X-Title'] = 'Tutor socratic'; }
-    body = {model, messages:[{role:'system', content:sys}, ...xat.map(m => ({role:m.role, content:m.text}))]};
+    body = {model, messages:[{role:'system', content:sys}, ...msgs.map(m => ({role:m.role, content:m.text}))]};
     llegeix = d => d.choices?.[0]?.message?.content || '';
   }
   const ctrl = new AbortController(), temps = setTimeout(() => ctrl.abort(), 60000);
@@ -389,8 +422,12 @@ async function crida(){
   finally { clearTimeout(temps); }
   const d = await res.json().catch(() => ({}));
   if (!res.ok){
-    const pista = res.status === 401 || res.status === 403 ? ' Comprova la clau.' : res.status === 429 ? ' Massa peticions o sense saldo.' : res.status === 404 ? ' Comprova el nom del model.' : '';
-    throw new Error(`Error ${res.status}.${pista} ${d.error?.message || ''}`);
+    const m = String(d.error?.message || '');
+    const motiu = (res.status === 401 || res.status === 403 || /api key/i.test(m)) ? 'La clau no és vàlida. Torna-la a copiar sencera, sense espais, i comprova que has triat el proveïdor correcte.'
+      : res.status === 429 ? 'Has fet massa peticions seguides (o no queda saldo). Espera un minut i torna-ho a provar.'
+      : res.status === 404 ? 'Aquest model no existeix o no hi tens accés. Tria un altre model de la llista.'
+      : 'El proveïdor ha retornat un error.';
+    throw new Error(`${motiu} (Error ${res.status}${m ? ': ' + m.slice(0, 120) : ''})`);
   }
   const t = llegeix(d).trim();
   if (!t) throw new Error('El model no ha retornat text. Prova un altre model.');
@@ -401,29 +438,40 @@ function md(t){
     .split(/\n{2,}/).map(par => '<p>' + par.replace(/\n/g,'<br>') + '</p>').join('');
 }
 function pintaXat(extra){
-  $('xat').innerHTML = (xat.length || extra ? '' : '<p class="note">Respon la pregunta i comenta-la amb el tutor. T\'ajudarà a raonar sense donar-te la solució.</p>') + xat.map(m => `<div class="msg ${m.role === 'user' ? 'u' : 'a'}">${md(m.text)}</div>`).join('') + (extra || '');
+  $('xat').innerHTML = (xat.length || extra ? '' : '<p class="note">Respon la pregunta i comenta-la amb el tutor. T\'ajudarà a raonar sense donar-te la solució.</p>') + xat.map(m => m.role === 'sep' ? `<div class="sep">${esc(m.text.length > 90 ? m.text.slice(0, 90) + '…' : m.text)}</div>` : `<div class="msg ${m.role === 'user' ? 'u' : 'a'}">${md(m.text)}</div>`).join('') + (extra || '');
 }
 let ocupat = false;
 async function envia(text){
   if (ocupat || !text.trim() || !actual()) return;
   ocupat = true; $('envia').disabled = true;
-  xat.push({role:'user', text:text.trim()});
+  xat.push({role:'user', text:text.trim()}); desaXat();
   const t0 = Date.now(), espera = () => pintaXat(`<div class="msg w">El tutor està pensant… ${Math.round((Date.now() - t0) / 1000)} s</div>`);
   espera(); const rellotge = setInterval(espera, 1000);
-  try { const r = await crida(); clearInterval(rellotge); xat.push({role:'assistant', text:r}); pintaXat(); }
-  catch(e){ clearInterval(rellotge); xat.pop(); pintaXat(`<div class="msg e">${esc(e.message)}</div>`); if (!$('clau').value) $('cfgbox').open = true; }
+  try { const r = await crida(); clearInterval(rellotge); xat.push({role:'assistant', text:r}); desaXat(); pintaXat(); }
+  catch(e){ clearInterval(rellotge); xat.pop(); desaXat(); pintaXat(`<div class="msg e">${esc(e.message)}</div>`); if (!$('clau').value) $('cfgbox').open = true; }
   ocupat = false; $('envia').disabled = false;
 }
 $('formXat').addEventListener('submit', e => { e.preventDefault(); const t = $('entrada').value; $('entrada').value = ''; envia(t); });
 $('entrada').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('formXat').requestSubmit(); } });
 $('comenta').onclick = () => envia(primerMissatge());
-$('neteja').onclick = () => { xat = []; pintaXat(); };
+$('neteja').onclick = () => { xat = []; desaXat(); pintaXat(); };
+
+$('prova').onclick = async () => {
+  const r = $('resultat'); r.className = 'note'; r.textContent = 'Provant…';
+  try { await crida('Respon només amb la paraula OK.', [{role:'user', text:'Hola'}]); r.className = 'ok'; r.textContent = '✓ Connectat. Ja pots parlar amb el tutor.'; estat(); setTimeout(() => { $('cfgbox').open = false; }, 1500); }
+  catch(e){ r.className = 'ko'; r.textContent = e.message; }
+};
+
+const aplicaTema = t => { document.documentElement.dataset.tema = t; $('modeBtn').textContent = t === 'clar' ? '☾ Mode fosc' : '☀ Mode clar'; store.set('tema', t); };
+$('modeBtn').onclick = () => aplicaTema(document.documentElement.dataset.tema === 'clar' ? 'fosc' : 'clar');
+aplicaTema(store.get('tema') || 'fosc');
 
 // ---------- Inici ----------
 $('recorda').checked = store.get('recorda') === '1';
 if (store.get('prov')) $('prov').value = store.get('prov');
 carregaProv();
 if (!$('clau').value) $('cfgbox').open = true;
+try { xat = JSON.parse(store.get('xat') || '[]') || []; } catch(e) { xat = []; }
 let inici = +store.get('sessio');
 if (!(inici >= 0 && inici < SES.length) || (!SES[inici].qs.length && !SES[inici].simulacre)) inici = 0;
 triaSessio(inici);
