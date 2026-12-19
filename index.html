@@ -649,6 +649,21 @@ $0('modeBtn').onclick = () => aplicaTema(document.documentElement.dataset.tema =
 aplicaTema(llegeix('tema') || 'fosc');
 $0('nom').textContent = ((window.CONFIG || {}).nom || 'PersonalityTrAIner') + ' · ' + ((window.CONFIG || {}).assignatura || '');
 
+// Neteja única (desembre 2026): esborra respostes, converses i claus de tots els usuaris d'aquest navegador
+// excepte les de adriavilaballo@gmail.com. Les dades antigues sense usuari només es conserven si eren seves.
+try {
+  if (!llegeix('neteja1')){
+    const KEEP = 'adriavilaballo@gmail.com', PK = 'u:' + KEEP + ':';
+    let darrer = ''; try { darrer = (JSON.parse(llegeix('acces') || 'null') || {}).correu || ''; } catch(e){}
+    const vells = /^(estats|xat|sessio|prov|recorda|visor|resp_|clau_|model_)/;
+    for (const k of Object.keys(localStorage)){
+      if (k === 'tema' || k === 'acces' || k.startsWith(PK)) continue;
+      if (vells.test(k)){ if (darrer === KEEP && localStorage.getItem(PK + k) == null) localStorage.setItem(PK + k, localStorage.getItem(k)); localStorage.removeItem(k); }
+      else if (k.startsWith('u:')) localStorage.removeItem(k);
+    }
+    desa('neteja1', '1');
+  }
+} catch(e){}
 let acces = null;
 try { acces = JSON.parse(llegeix('acces') || 'null'); } catch(e){}
 async function servidor(q){
