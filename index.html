@@ -230,7 +230,9 @@ window.iniciaApp = function(){
 const C = window.CONFIG || {}, ALL = window.PREGUNTES || [];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// Cada usuari té les seves dades separades en aquest navegador (progrés, respostes, conversa i clau d'API)
+const PFX = 'u:' + (window.USUARI || '') + ':';
+const store = {get(k){try{return localStorage.getItem(PFX + k)}catch(e){return null}},set(k,v){try{localStorage.setItem(PFX + k,v)}catch(e){}},del(k){try{localStorage.removeItem(PFX + k)}catch(e){}}};
 const L = i => String.fromCharCode(97 + i);
 const codiTema = p => (String(p.tema || '').match(/^(\d+\.\d+)/) || [])[1] || '';
 
@@ -667,7 +669,7 @@ async function entra(){
     else if (r.estat === 'sense-numero'){ missatge("Ja tens l'accés autoritzat. Escriu el número d'usuari que has rebut per correu i prem Entra.", 'ok'); $0('pNum').focus(); }
     else if (r.estat === 'denegat'){ missatge("Aquest accés no està autoritzat. Parla amb el professor.", 'ko'); $0('pCanvia').hidden = false; }
     else if (r.estat === 'autoritzat'){
-      window.PREGUNTES = r.preguntes || []; window.MATERIALS = r.materials || {};
+      window.PREGUNTES = r.preguntes || []; window.MATERIALS = r.materials || {}; window.USUARI = acces.correu;
       $0('porta').hidden = true; $0('app').hidden = false; $0('surt').hidden = false;
       window.iniciaApp();
       return;
