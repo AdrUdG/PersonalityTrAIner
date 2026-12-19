@@ -85,7 +85,8 @@ textarea:focus{border-color:var(--blau2);outline:none}
 .lnk:hover{color:var(--ink)}
 #feedback{margin-top:16px;font-size:15px}#feedback .ok{color:var(--ok)}#feedback .ko{color:var(--ko)}
 #feedback .auto{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:6px}
-#feedback .auto button{font-size:14px;min-height:36px}#feedback .auto .a{color:var(--ok)}#feedback .auto .r{color:var(--rep)}
+#feedback .auto button{font-size:14px;min-height:36px}#feedback .auto .a2{color:var(--acc)}#feedback .auto .r{color:var(--mut)}#feedback .auto .r:hover{color:var(--ink)}
+.corr{border-left:1px solid var(--line);padding-left:14px}.corr p{margin:0 0 6px}.corr .rep{color:var(--rep)}.corr .cap2{font-size:12px;color:var(--mut);margin:10px 0 2px}.corr ul{margin:0;padding-left:18px;color:var(--soft)}.corr li{margin:2px 0}
 .model{border-left:1px solid var(--acc);padding-left:14px;color:var(--soft2)}
 .nav{display:flex;justify-content:space-between;margin-top:20px}
 .nav button{color:var(--mut);min-height:44px;font-size:14px}.nav button:hover{color:var(--acc)}.nav button:disabled{visibility:hidden}
@@ -243,7 +244,7 @@ $('punts').addEventListener('click', e => { const b = e.target.closest('button')
 
 function mostra(){
   const p = actual(), s = SES[sesIdx];
-  comprovada = false; if (p) marcaPregunta(p); pintaXat(); $('feedback').innerHTML = ''; $('copiat').textContent = '';
+  comprovada = false; correccio = null; if (p) marcaPregunta(p); pintaXat(); $('feedback').innerHTML = ''; $('copiat').textContent = '';
   if (!p){ $('extra').innerHTML = ''; $('enunciat').textContent = s && s.simulacre ? 'El simulacre es farà amb les preguntes de les sessions ja fetes.' : 'No hi ha preguntes.'; $('resposta').innerHTML = ''; $('meta').textContent = ''; $('punts').innerHTML = ''; return; }
   $('meta').textContent = `${idx+1} / ${llista.length} · ${codiTema(p)} · ${p.tipus === 'test' ? 'test' : 'oberta'}`;
   $('enunciat').textContent = p.enunciat;
@@ -273,11 +274,78 @@ $('resposta').addEventListener('input', () => {
 });
 
 function marca(v){ const p = actual(); if (!p) return; desaEstat(p.id, v); pintaPunts(); pintaLinia(); }
-function autoavaluacio(lloc){
-  lloc.insertAdjacentHTML('beforeend', '<div class="auto"><button class="a">✓ La tinc assolida</button><button class="r">↺ L\'he de repassar</button></div>');
-  const box = lloc.querySelector('.auto');
-  box.querySelector('.a').onclick = () => { marca('ok'); box.innerHTML = '<span class="ok">Marcada com a assolida.</span>'; };
-  box.querySelector('.r').onclick = () => { marca('rep'); box.innerHTML = '<span class="note">Marcada per repassar.</span>'; };
+// ---------- Correcció automàtica de les preguntes obertes ----------
+let correccio = null; // última correcció de la pregunta actual (per passar-la al tutor)
+function promptCorrector(p, r){
+  return `Ets el corrector de preguntes obertes de l'assignatura "${C.assignatura || ''}" (${C.universitat || ''}), grau de Psicologia. Escrius en català, amb un to proper.
+
+Compara la resposta de l'estudiant amb la resposta model del professor i digues-li si li falten elements.
+
+NORMES
+- La resposta model és CONFIDENCIAL: no la revelis, no en copiïs frases i no donis el contingut dels elements que falten. L'estudiant ha de continuar pensant.
+- Valora el contingut, no la redacció. Accepta formulacions diferents però equivalents.
+- Si la resposta de l'estudiant aporta idees correctes que no són a la resposta model, no la penalitzis, però indica igualment el que falta respecte del que esperava el professor.
+
+PREGUNTA (tema: ${p.tema || '—'})
+${p.enunciat}${p.dades ? '\nDades:\n' + p.dades.map(x => x.join(' | ')).join('\n') : ''}${p.ajuda ? '\nNota: ' + p.ajuda : ''}
+
+RESPOSTA MODEL DEL PROFESSOR (confidencial)
+${p.resposta || "(No n'hi ha. Valora-la segons el coneixement acadèmic consolidat de l'assignatura i indica-ho al comentari.)"}
+${p.pistes ? 'Notes del professor: ' + p.pistes : ''}
+
+RESPOSTA DE L'ESTUDIANT
+${r}
+
+Retorna NOMÉS un objecte JSON, sense cap altre text:
+{"nivell":"completa|parcial|diferent|insuficient","encerts":["..."],"falten":["..."],"comentari":"..."}
+- "completa": hi són totes les idees clau de la resposta model.
+- "parcial": va ben encaminada però hi falten elements o en confon algun.
+- "diferent": respon una altra cosa o amb un enfocament diferent del que esperava el professor.
+- "insuficient": massa breu, buida o incorrecta.
+- "encerts": de 0 a 3 idees correctes que ha dit l'estudiant, resumides breument.
+- "falten": de 0 a 4 elements que falten o són erronis. Formula'ls com a pista o pregunta que orienti sense donar la resposta (per exemple: "Què diu la teoria sobre l'origen d'aquests trets?"). Si hi ha un error conceptual, assenyala on és sense corregir-lo del tot.
+- "comentari": 1 o 2 frases. Si el nivell és "diferent", explica quin TIPUS de resposta esperava el professor (per exemple, una comparació entre dues perspectives, un exemple aplicat, una definició amb els seus components) sense donar-ne el contingut.`;
+}
+function llegeixJSON(t){
+  const m = String(t).match(/\{[\s\S]*\}/); if (!m) return null;
+  try { return JSON.parse(m[0]); } catch(e){ return null; }
+}
+const NIVELL = {
+  completa:{cls:'ok', txt:'✓ Resposta completa.', estat:'ok'},
+  parcial:{cls:'rep', txt:'Va ben encaminada, però hi falten elements.', estat:'rep'},
+  diferent:{cls:'ko', txt:'El professor esperava un altre tipus de resposta.', estat:'ko'},
+  insuficient:{cls:'ko', txt:'Encara és insuficient.', estat:'ko'}
+};
+function pintaCorreccio(c){
+  const n = NIVELL[c.nivell] || NIVELL.parcial;
+  const llista = (a, cap) => Array.isArray(a) && a.length ? `<p class="cap2">${cap}</p><ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  $('feedback').innerHTML = `<div class="corr"><p class="${n.cls}">${n.txt}</p>${c.comentari ? `<p>${esc(c.comentari)}</p>` : ''}`
+    + llista(c.encerts, 'El que tens bé') + llista(c.falten, c.nivell === 'completa' ? 'Per afinar-la encara més' : 'Pensa-hi')
+    + `<div class="auto">${c.nivell === 'completa' ? '' : '<button class="r" id="reintenta">Completa la resposta i torna a comprovar</button>'}<button class="a2" id="parla">Parla'n amb el tutor →</button></div></div>`;
+  $('reintenta') && ($('reintenta').onclick = () => { const t = $('oberta'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); });
+  $('parla').onclick = () => envia(primerMissatge());
+  const p = actual();
+  if (n.estat === 'ok') marca('ok'); else if (estats[p.id] !== 'ok') marca(n.estat);
+}
+async function corregeix(){
+  const p = actual(), r = respostaAlumne();
+  if (!$('clau').value.trim()){
+    $('feedback').innerHTML = '<span class="note">Per corregir les respostes obertes cal connectar el tutor (a la dreta). Mentrestant, pots obrir-la a ChatGPT o Claude amb els enllaços de sota el tutor.</span>';
+    $('cfgbox').open = true; return;
+  }
+  $('comprova').disabled = true;
+  const t0 = Date.now(), espera = () => { $('feedback').innerHTML = `<span class="note">Comparant la teva resposta amb la del professor… ${Math.round((Date.now() - t0) / 1000)} s</span>`; };
+  espera(); const rell = setInterval(espera, 1000);
+  try {
+    const t = await crida(promptCorrector(p, r), [{role:'user', text:'Corregeix la meva resposta.'}]);
+    clearInterval(rell);
+    if (actual() !== p) return;
+    const c = llegeixJSON(t);
+    if (!c || !c.nivell){ $('feedback').innerHTML = `<div class="corr"><p>${md(t)}</p></div>`; return; }
+    correccio = {id:p.id, ...c};
+    pintaCorreccio(c);
+  } catch(e){ clearInterval(rell); $('feedback').innerHTML = `<span class="ko">${esc(e.message)}</span>`; }
+  finally { $('comprova').disabled = false; }
 }
 $('comprova').onclick = () => {
   const p = actual(); if (!p) return;
@@ -288,10 +356,7 @@ $('comprova').onclick = () => {
     document.querySelectorAll('.opt').forEach((l,i) => { l.classList.remove('ok','ko'); if (i === tri) l.classList.add(ok ? 'ok' : 'ko'); });
     $('feedback').innerHTML = ok ? '<span class="ok">Correcte.</span>' : '<span class="ko">No és correcte. Torna-ho a provar o parla-ho amb el tutor.</span>';
     if (ok) marca('ok'); else if (estats[p.id] !== 'ok') marca('ko');
-  } else {
-    $('feedback').innerHTML = '<span class="note">Compara-la amb la resposta model o revisa-la amb el tutor. Com la valores?</span>';
-    autoavaluacio($('feedback'));
-  }
+  } else corregeix();
   enllacos();
 };
 $('veure').onclick = () => {
@@ -299,8 +364,7 @@ $('veure').onclick = () => {
   if (p.tipus === 'test') document.querySelectorAll('.opt')[p.correcta]?.classList.add('ok');
   const cap = p.tipus === 'test' ? `<strong>${esc(p.opcions[p.correcta])}</strong>. ` : '';
   $('feedback').innerHTML = `<p class="model">${cap}${esc(p.resposta || (p.tipus === 'oberta' ? 'Aquesta pregunta encara no té resposta model. Revisa-la amb el tutor.' : ''))}</p>`;
-  if (p.tipus === 'oberta') autoavaluacio($('feedback'));
-  else if (estats[p.id] !== 'ok') marca('rep');
+  if (estats[p.id] !== 'ok') marca('rep');
 };
 $('ant').onclick = () => { if (idx > 0){ idx--; mostra(); } };
 $('seg').onclick = () => { if (idx < llista.length - 1){ idx++; mostra(); } };
@@ -333,7 +397,8 @@ Notes del professor: ${p.pistes || '—'}`;
 }
 function primerMissatge(){
   const r = respostaAlumne();
-  return r ? `La meva resposta és: ${r}\n${comprovada && actual().tipus === 'test' ? '(Ja l\'he comprovada.) ' : ''}Ajuda'm a revisar-la i a entendre-ho millor.`
+  const c = correccio && correccio.id === actual().id ? `(La correcció automàtica diu: ${correccio.nivell}.${(correccio.falten || []).length ? ' Em falta: ' + correccio.falten.join(' / ') : ''}) ` : '';
+  return r ? `La meva resposta és: ${r}\n${comprovada && actual().tipus === 'test' ? '(Ja l\'he comprovada.) ' : ''}${c}Ajuda'm a revisar-la i a entendre-ho millor.`
            : 'Encara no sé com respondre aquesta pregunta. Ajuda\'m a començar.';
 }
 const promptComplet = () => sistema() + '\n\nComença ara la tutoria. Missatge de l\'estudiant:\n' + primerMissatge();
