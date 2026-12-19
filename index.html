@@ -686,7 +686,9 @@ $0('formPorta').addEventListener('submit', e => {
 });
 $0('pCanvia').onclick = () => { desa('acces', null); acces = null; $0('pNum').value = $0('pCorreu').value = ''; botoPorta(); $0('pCanvia').hidden = true; missatge(''); $0('pCorreu').focus(); };
 $0('surt').onclick = () => { desa('acces', null); location.reload(); };
-if (acces && acces.correu) entra(); else $0('porta').hidden = false;
+// Per seguretat no s'entra mai automàticament: cal tornar a escriure el número d'usuari cada vegada
+if (acces && acces.correu){ $0('pCorreu').value = acces.correu; acces.num = ''; desa('acces', JSON.stringify(acces)); }
+$0('porta').hidden = false; botoPorta();
 </script>
 </body>
 </html>
