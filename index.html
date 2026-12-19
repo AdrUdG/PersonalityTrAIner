@@ -333,8 +333,12 @@ Compara la resposta de l'estudiant amb la resposta model del professor i digues-
 
 NORMES
 - La resposta model és CONFIDENCIAL: no la revelis, no en copiïs frases i no donis el contingut dels elements que falten. L'estudiant ha de continuar pensant.
-- Valora el contingut, no la redacció. Accepta formulacions diferents però equivalents.
-- Si la resposta de l'estudiant aporta idees correctes que no són a la resposta model, no la penalitzis, però indica igualment el que falta respecte del que esperava el professor.
+- Corregeix com un professor raonable que corregeix un examen de primer curs de grau, no com un expert exigent. Els estudiants escriuen de manera informal i poc precisa: això és normal i no s'ha de penalitzar.
+- Valora les IDEES, no les paraules. Accepta sinònims, paràfrasis, explicacions amb les seves pròpies paraules, exemples que il·lustrin la idea i terminologia aproximada. Si el sentit és el mateix que el de la resposta model, compta com a correcte.
+- No exigeixis autors, dates, noms tècnics exactes ni enumeracions completes, tret que la pregunta els demani explícitament.
+- La resposta model és una resposta ideal i completa: no cal que l'estudiant hi arribi del tot per considerar-la correcta. N'hi ha prou que hi siguin les idees principals.
+- Si l'estudiant aporta idees correctes que no són a la resposta model, compten a favor.
+- En cas de dubte entre dos nivells, tria sempre el més favorable a l'estudiant.
 
 PREGUNTA (tema: ${p.tema || '—'})
 ${p.enunciat}${p.dades ? '\nDades:\n' + p.dades.map(x => x.join(' | ')).join('\n') : ''}${p.ajuda ? '\nNota: ' + p.ajuda : ''}
@@ -348,10 +352,10 @@ ${r}
 
 Retorna NOMÉS un objecte JSON, sense cap altre text:
 {"nivell":"correcta|gairebe|falten|incorrecta","detall":["..."]}
-- "correcta": hi són tots els elements clau de la resposta model.
-- "gairebe": va ben encaminada i només hi falta algun element (un o dos de secundaris).
-- "falten": va en la bona direcció però hi falten força elements clau.
-- "incorrecta": és incorrecta, respon una altra cosa o és massa pobra.
+- "correcta": capta les idees principals de la resposta model (encara que sigui amb altres paraules, de manera informal o sense algun detall o matís secundari).
+- "gairebe": la idea central és correcta, però hi falta alguna idea important.
+- "falten": només capta una part petita del que es demanava.
+- "incorrecta": la idea central és errònia, respon una altra cosa o està en blanc.
 - "detall": de 0 a 4 elements que falten o són erronis, en poques paraules. L'estudiant NO el veurà: només el farà servir el tutor.`;
 }
 function llegeixJSON(t){
