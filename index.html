@@ -6,7 +6,7 @@
 <title>PersonalityTrAIner</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--blau:#001489;--blau2:#2f4bff;--crema:#f5e1a4;--bg:#000;--ink:#f2f2f2;--mut:#7c7c84;--line:rgba(255,255,255,.09);--ok:#7fe3b4;--ko:#ff8a80}
+:root{color-scheme:dark;--blau:#001489;--blau2:#2f4bff;--crema:#f5e1a4;--bg:#000;--ink:#f2f2f2;--mut:#7c7c84;--line:rgba(255,255,255,.09);--ok:#7fe3b4;--ko:#ff8a80;--rep:#f2c46d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.65 Sora,system-ui,sans-serif;min-height:100vh}
 main{margin:0;padding:0 clamp(20px,3vw,48px) 40px}
@@ -14,18 +14,58 @@ button,select,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:1px solid var(--crema);outline-offset:3px;border-radius:4px}
 a{color:var(--crema)}
-.barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;min-height:56px;margin-bottom:32px}
+.note{font-size:14px;color:var(--mut);margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}
 .barra strong{font-weight:400;font-size:14px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
 .barra strong::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--crema);box-shadow:0 0 8px rgba(245,225,164,.7)}
 #botons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+</style>
+<div class="barra">
+  <strong id="nom"></strong>
+  <nav id="botons" aria-label="Menú"><!-- Aquí aniran els botons futurs --></nav>
+</div>
+
+<style>
+.linia{position:relative;display:flex;align-items:center;gap:0;overflow-x:auto;padding:14px 2px 6px;margin:0 0 6px;scrollbar-width:none}
+.linia::before{content:"";position:absolute;left:0;right:0;top:21px;height:1px;background:var(--line)}
+.ses{position:relative;flex:1 0 34px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#4a4a50;font-size:11px;min-height:36px}
+.ses .pt{width:14px;height:14px;border-radius:50%;background:radial-gradient(var(--bg) 52%,transparent 54%),conic-gradient(#55555c calc(var(--p)*1%),#26262a 0)}
+.ses[aria-current=true]{color:var(--crema)}
+.ses[aria-current=true] .pt{background:radial-gradient(var(--bg) 52%,transparent 54%),conic-gradient(var(--crema) calc(var(--p)*1%),rgba(245,225,164,.28) 0)}
+.ses.buida{cursor:default;opacity:.45}
+.ses:not(.buida):not([aria-current=true]):hover{color:var(--mut)}
+.avui{position:absolute;top:13px;width:1px;height:17px;background:#4a4a50}
+.contingut{display:flex;flex-wrap:wrap;gap:2px 22px;font-size:13px;color:#4a4a50;margin:0 0 30px}
+.contingut button{font-size:13px;text-align:left;min-height:28px}
+.contingut button:hover{color:var(--mut)}
+.contingut button.on{color:var(--crema)}
+.contingut .cap{color:var(--mut)}
+</style>
+<nav class="linia" id="linia" aria-label="Sessions del curs"></nav>
+<div class="contingut" id="contingut"></div>
+
+<style>
 .cols{display:grid;gap:48px}
 @media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:start}.cols>section:first-child{padding-right:clamp(32px,4vw,72px)}.tutor{border-left:1px solid var(--line);padding-left:clamp(32px,4vw,72px)}}
-.tutor hr{display:none}
-#xat{min-height:120px}
-.top{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mut);margin-bottom:16px;letter-spacing:.02em}
-.top select{background:none;border:0;color:var(--mut);font-size:13px;cursor:pointer}
-.top select option{background:#111}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px;color:#4a4a50;letter-spacing:.02em}
+.top .lnk{min-height:auto;font-size:12px;color:#4a4a50}
+.punts{display:flex;gap:2px;margin:10px 0 28px}
+.punts button{flex:1;height:14px;padding:0;position:relative}
+.punts button::after{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:rgba(255,255,255,.14)}
+.punts button.ok::after{background:var(--ok)}.punts button.ko::after{background:var(--ko)}.punts button.rep::after{background:var(--rep)}
+.punts button.actual::after{top:4px;height:6px;background:var(--crema)}
+.punts button:hover::after{background:var(--ink)}
+#tema{font-size:12px;color:var(--mut);margin:0 0 6px}
 #enunciat{font-size:clamp(20px,1.8vw,25px);font-weight:300;line-height:1.4;margin:0 0 20px;letter-spacing:-.01em}
+.dades{border-collapse:collapse;margin:0 0 18px;font-size:14px}.dades th,.dades td{padding:6px 18px 6px 0;text-align:left;border-bottom:1px solid var(--line)}.dades th{color:var(--mut);font-weight:400}
+.ajuda{margin:0 0 18px;font-size:13px;color:var(--mut)}.ajuda summary{cursor:pointer}.ajuda summary:hover{color:var(--crema)}.ajuda p{margin:8px 0 0}
 .opt{display:flex;gap:12px;align-items:center;padding:7px 0;cursor:pointer;color:#bdbdc4;transition:color .15s}
 .opt:hover{color:var(--ink)}
 .opt input{accent-color:var(--crema);margin:0}
@@ -39,44 +79,18 @@ textarea:focus{border-color:var(--blau2);outline:none}
 .lnk{color:var(--mut);font-size:14px;min-height:44px}
 .lnk:hover{color:var(--ink)}
 #feedback{margin-top:16px;font-size:15px}#feedback .ok{color:var(--ok)}#feedback .ko{color:var(--ko)}
+#feedback .auto{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:6px}
+#feedback .auto button{font-size:14px;min-height:36px}#feedback .auto .a{color:var(--ok)}#feedback .auto .r{color:var(--rep)}
 .model{border-left:1px solid var(--crema);padding-left:14px;color:#cfcfd4}
 .nav{display:flex;justify-content:space-between;margin-top:20px}
 .nav button{color:var(--mut);min-height:44px;font-size:14px}.nav button:hover{color:var(--crema)}.nav button:disabled{visibility:hidden}
-h2{font-size:13px;font-weight:400;margin:0 0 8px;color:var(--crema);letter-spacing:.04em}
-.note{font-size:14px;color:var(--mut);margin:0}
-.ia{display:flex;flex-wrap:wrap;gap:6px 24px;margin:14px 0 4px}
-.ia button,.ia a{min-height:40px;font-size:15px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
-.ia button:hover,.ia a:hover{color:var(--crema)}.ia a::after{content:' ↗';color:var(--mut)}
-#cfgbox summary{cursor:pointer;font-size:13px;color:var(--mut);list-style:none;min-height:32px}
-#cfgbox summary:hover{color:var(--crema)}
-#cfgbox summary::-webkit-details-marker{display:none}
-.ext{margin-top:24px;font-size:13px}.ext a{color:var(--mut)}.ext a:hover,.lnk2:hover{color:var(--crema)}.lnk2{color:var(--mut);font-size:13px;text-decoration:underline}
-.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:14px 0 8px}
-.cfg select,.cfg input{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;min-height:44px;font-size:16px;width:100%}
-.cfg option{background:#111}
-#xat{display:flex;flex-direction:column;gap:14px;margin:20px 0}
-.msg{font-size:15px;overflow-wrap:anywhere}.msg p{margin:0 0 6px}.msg p:last-child{margin:0}
-.msg.u{align-self:flex-end;background:rgba(0,20,137,.35);border-radius:12px;padding:10px 14px;max-width:85%}
-.msg.a{border-left:1px solid var(--crema);padding-left:14px}
-.msg.e{color:var(--ko);font-size:13px}.msg.w{color:var(--mut)}
-#formXat{display:flex;gap:10px;align-items:flex-end}
-#formXat textarea{min-height:48px}
-#formXat .pri{white-space:nowrap}
-footer{margin-top:40px;font-size:12px;color:var(--mut)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-</head>
-<body>
-<main>
-  <div class="barra">
-    <strong id="nom"></strong>
-    <nav id="botons" aria-label="Menú"><!-- Aquí aniran els botons futurs --></nav>
-  </div>
-  <div class="cols">
-  <section>
-  <div class="top"><span id="meta"></span><select id="filtre" aria-label="Tema"></select></div>
-
+<div class="cols">
+<section>
+  <div class="top"><span id="meta"></span><button class="lnk" id="barreja" title="Barreja l'ordre">barreja</button></div>
+  <div class="punts" id="punts" aria-label="Preguntes de la sessió"></div>
   <p id="enunciat"></p>
+  <div id="extra"></div>
   <div id="resposta"></div>
   <div class="acc">
     <button class="pri" id="comprova">Comprova</button>
@@ -84,11 +98,27 @@ footer{margin-top:40px;font-size:12px;color:var(--mut)}
   </div>
   <div id="feedback"></div>
   <div class="nav"><button id="ant">← Anterior</button><button id="seg">Següent →</button></div>
+</section>
 
-  </section>
-
-  <section class="tutor">
-  <hr>
+<style>
+h2{font-size:13px;font-weight:400;margin:0 0 8px;color:var(--crema);letter-spacing:.04em}
+#cfgbox summary{cursor:pointer;font-size:13px;color:var(--mut);list-style:none;min-height:32px}
+#cfgbox summary:hover{color:var(--crema)}
+#cfgbox summary::-webkit-details-marker{display:none}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:14px 0 8px}
+.cfg select,.cfg input{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;min-height:44px;font-size:16px;width:100%}
+.cfg option{background:#111}
+#xat{display:flex;flex-direction:column;gap:14px;margin:20px 0;min-height:120px}
+.msg{font-size:15px;overflow-wrap:anywhere}.msg p{margin:0 0 6px}.msg p:last-child{margin:0}
+.msg.u{align-self:flex-end;background:rgba(0,20,137,.35);border-radius:12px;padding:10px 14px;max-width:85%}
+.msg.a{border-left:1px solid var(--crema);padding-left:14px}
+.msg.e{color:var(--ko);font-size:13px}.msg.w{color:var(--mut)}
+#formXat{display:flex;gap:10px;align-items:flex-end}
+#formXat textarea{min-height:48px}
+#formXat .pri{white-space:nowrap}
+.ext{margin-top:24px;font-size:13px}.ext a{color:var(--mut)}.ext a:hover,.lnk2:hover{color:var(--crema)}.lnk2{color:var(--mut);font-size:13px;text-decoration:underline}
+</style>
+<section class="tutor">
   <h2>Tutor socràtic</h2>
   <details id="cfgbox">
     <summary id="estat">Connecta el tutor →</summary>
@@ -106,7 +136,7 @@ footer{margin-top:40px;font-size:12px;color:var(--mut)}
     <label class="note"><input type="checkbox" id="recorda"> Recorda la clau en aquest navegador</label>
     <p class="note" id="ajuda" style="margin-top:6px"></p>
   </details>
-  <div id="xat" aria-live="polite"><p class="note">Respon la pregunta i comenta-la amb el tutor. T'ajudarà a raonar sense donar-te la solució.</p></div>
+  <div id="xat" aria-live="polite"></div>
   <form id="formXat">
     <textarea id="entrada" rows="1" placeholder="Escriu al tutor…" aria-label="Missatge al tutor"></textarea>
     <button class="pri" id="envia">Envia</button>
@@ -114,13 +144,17 @@ footer{margin-top:40px;font-size:12px;color:var(--mut)}
   <div class="acc" style="margin-top:8px"><button class="lnk" id="comenta">Comentar la meva resposta</button><button class="lnk" id="neteja">Començar de nou</button></div>
   <p class="note ext">Sense clau? Obre-ho a <a id="obreGPT" href="#" target="_blank" rel="noopener">ChatGPT</a> · <a id="obreClaude" href="#" target="_blank" rel="noopener">Claude</a> · <button id="copia" class="lnk2">copiar per a un altre</button></p>
   <p class="note" id="copiat" aria-live="polite"></p>
-  </section>
-  </div>
+</section>
+</div>
 
-  <footer id="peu"></footer>
+<footer id="peu" style="margin-top:40px;font-size:12px;color:var(--mut)"></footer>
 </main>
 
 <script src="preguntes.js"></script>
+<script>
+// Carrega un fitxer de preguntes per a cada tema de les sessions (temes/1.1.js, temes/1.2.js...)
+for (const s of (window.CONFIG && window.CONFIG.sessions) || []) for (const t of s.temes || []) document.write('<script src="temes/' + t + '.js" onerror="this.remove()"><\/script>');
+</script>
 <script>
 {
 const C = window.CONFIG || {}, ALL = window.PREGUNTES || [];
@@ -128,44 +162,82 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const L = i => String.fromCharCode(97 + i);
+const codiTema = p => (String(p.tema || '').match(/^(\d+\.\d+)/) || [])[1] || '';
 
-document.title = (C.nom || C.assignatura || 'Pràctica') + (C.nom && C.assignatura ? ' · ' + C.assignatura : '');
-$('nom').textContent = (C.nom || C.assignatura || 'Pràctica') + (C.nom && C.assignatura ? ' · ' + C.assignatura : '');
-$('peu').textContent = [C.assignatura, C.universitat].filter(Boolean).join(' · ') + '. Les respostes de la IA poden contenir errors.';
+const titol = (C.nom || C.assignatura || 'Pràctica') + (C.nom && C.assignatura ? ' · ' + C.assignatura : '');
+document.title = titol; $('nom').textContent = titol;
+$('peu').textContent = [C.assignatura, C.universitat].filter(Boolean).join(' · ') + '. El progrés es desa només en aquest navegador. Les respostes de la IA poden contenir errors.';
 
-const PROV = {
-  gemini:{models:['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'], ajuda:'Clau gratuïta a <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.'},
-  openai:{models:['gpt-5-mini','gpt-6.1-terra'], ajuda:'Clau a <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a> (cal saldo; ChatGPT Plus no inclou API).'},
-  anthropic:{models:['claude-haiku-5-5','claude-sonnet-5-5'], ajuda:'Clau a <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (cal saldo; Claude Pro no inclou API).'},
-  openrouter:{models:[], ajuda:'Clau a <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai</a>. Els models acabats en «:free» són gratuïts.'}
-};
+// ---------- Progrés (desat al navegador) ----------
+let estats = {};
+try { estats = JSON.parse(store.get('estats') || '{}') || {}; } catch(e) { estats = {}; }
+const desaEstat = (id, v) => { estats[id] = v; store.set('estats', JSON.stringify(estats)); };
 
-// ---------- Preguntes ----------
-const temes = [...new Set(ALL.map(p => p.tema).filter(Boolean))];
-$('filtre').innerHTML = '<option value="">Tots els temes</option><option value="*">Ordre aleatori</option>' + temes.map(t => `<option>${esc(t)}</option>`).join('');
-let llista = [], idx = 0, xat = [], comprovada = false;
+// ---------- Sessions ----------
+const SES = (C.sessions && C.sessions.length ? C.sessions : [{num:1, data:'', temes:[...new Set(ALL.map(codiTema))]}]).map(s => {
+  const qs = s.simulacre ? [] : ALL.filter(p => (s.temes || []).includes(codiTema(p)));
+  const [d, m] = (s.data || '').split('/').map(Number);
+  const any = (C.anyInici || new Date().getFullYear()) + (m && m < 8 ? 1 : 0);
+  return {...s, qs, dia: d && m ? new Date(any, m - 1, d) : null};
+});
+const simulacrePool = () => { const avui = new Date(); return SES.filter(s => !s.simulacre && s.qs.length && (!s.dia || s.dia <= avui)).flatMap(s => s.qs); };
+const etiqueta = s => s.simulacre ? 'Simulacre' : (s.temes.length > 1 ? s.temes[0] + '–' + s.temes[s.temes.length - 1] : s.temes[0] || '');
+const pct = s => { const q = s.simulacre ? simulacrePool() : s.qs; return q.length ? Math.round(100 * q.filter(p => estats[p.id] === 'ok').length / q.length) : 0; };
 
-function construeix(){
-  const t = $('filtre').value;
-  llista = ALL.filter(p => !t || t === '*' || p.tema === t);
-  if (t === '*') for (let i = llista.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [llista[i],llista[j]] = [llista[j],llista[i]]; }
-  idx = 0; mostra();
+let sesIdx = 0, llista = [], idx = 0, xat = [], comprovada = false;
+
+function pintaLinia(){
+  const avui = new Date();
+  $('linia').innerHTML = SES.map((s, i) => {
+    const buida = !s.simulacre && !s.qs.length;
+    return `<button class="ses${buida ? ' buida' : ''}" data-i="${i}" ${buida ? 'disabled' : ''} aria-current="${i === sesIdx}" title="Sessió ${s.num} · ${esc(s.data)} · ${esc(s.titol || (s.temes || []).join(', '))}${buida ? '' : ' · ' + pct(s) + '%'}"><span class="pt" style="--p:${pct(s)}"></span>${s.num}</button>`;
+  }).join('');
+  const k = SES.findIndex(s => s.dia && s.dia > avui);
+  if (k > 0){ const b = $('linia').children[k]; const m = document.createElement('div'); m.className = 'avui'; m.title = 'Avui'; m.style.left = (b.offsetLeft - 1) + 'px'; $('linia').appendChild(m); }
+  pintaContingut();
 }
+const NOMTEMA = {}; ALL.forEach(p => { NOMTEMA[codiTema(p)] = String(p.tema || '').replace(/^\d+\.\d+\.\s*/, ''); });
+function pintaContingut(){
+  const s = SES[sesIdx], tAct = actual() ? codiTema(actual()) : '';
+  const cap = `<span class="cap">Sessió ${s.num} · ${esc(s.data)} · ${pct(s)}%</span>`;
+  $('contingut').innerHTML = cap + (s.simulacre ? `<button class="on">${esc(s.titol || 'Simulacre')}</button>` :
+    s.temes.map(t => `<button data-t="${t}" class="${t === tAct ? 'on' : ''}">${t} ${esc(NOMTEMA[t] || '')}</button>`).join(''));
+}
+$('contingut').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; const j = llista.findIndex(p => codiTema(p) === b.dataset.t); if (j >= 0){ idx = j; mostra(); } });
+$('linia').addEventListener('click', e => { const b = e.target.closest('.ses'); if (!b || b.disabled) return; triaSessio(+b.dataset.i); });
+
+function barreja(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function triaSessio(i){
+  sesIdx = i; store.set('sessio', i);
+  const s = SES[i];
+  llista = s.simulacre ? barreja(simulacrePool().slice()).slice(0, s.simulacre || 20) : s.qs.slice();
+  idx = 0; pintaLinia(); mostra();
+}
+$('barreja').onclick = () => { barreja(llista); idx = 0; mostra(); };
+
 const actual = () => llista[idx];
 
+function pintaPunts(){
+  const nom = {ok:'assolida', ko:'fallada', rep:'per repassar'};
+  $('punts').innerHTML = llista.map((p, i) => `<button class="${estats[p.id] || ''}${i === idx ? ' actual' : ''}" data-i="${i}" title="Pregunta ${i+1}" aria-label="Pregunta ${i+1}${estats[p.id] ? ' (' + nom[estats[p.id]] + ')' : ''}"></button>`).join('');
+}
+$('punts').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ idx = +b.dataset.i; mostra(); } });
+
 function mostra(){
-  const p = actual();
+  const p = actual(), s = SES[sesIdx];
   xat = []; comprovada = false; pintaXat(); $('feedback').innerHTML = ''; $('copiat').textContent = '';
-  if (!p){ $('enunciat').textContent = 'No hi ha preguntes.'; $('resposta').innerHTML = ''; $('meta').textContent = ''; return; }
-  $('meta').textContent = `${idx+1} / ${llista.length}` + (p.tema ? ` · ${p.tema}` : '');
+  if (!p){ $('extra').innerHTML = ''; $('enunciat').textContent = s && s.simulacre ? 'El simulacre es farà amb les preguntes de les sessions ja fetes.' : 'No hi ha preguntes.'; $('resposta').innerHTML = ''; $('meta').textContent = ''; $('punts').innerHTML = ''; return; }
+  $('meta').textContent = `${idx+1} / ${llista.length} · ${codiTema(p)} · ${p.tipus === 'test' ? 'test' : 'oberta'}`;
   $('enunciat').textContent = p.enunciat;
+  $('extra').innerHTML = (p.dades ? '<table class="dades">' + p.dades.map((r,i) => '<tr>' + r.map(c => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('') + '</tr>').join('') + '</table>' : '')
+    + (p.ajuda ? `<details class="ajuda"><summary>Com s'interpreten les puntuacions</summary><p>${esc(p.ajuda)}</p></details>` : '');
   $('resposta').innerHTML = p.tipus === 'test'
     ? p.opcions.map((o,i) => `<label class="opt"><input type="radio" name="opt" value="${i}"><span>${esc(o)}</span></label>`).join('')
     : '<textarea id="oberta" rows="5" placeholder="Escriu la teva resposta…" aria-label="Resposta"></textarea>';
   const desat = store.get('resp_' + p.id);
   if (desat != null){ if (p.tipus === 'test'){ const r = document.querySelector(`input[name=opt][value="${desat}"]`); if (r) r.checked = true; } else $('oberta').value = desat; }
   $('ant').disabled = idx === 0; $('seg').disabled = idx >= llista.length - 1;
-  enllacos();
+  pintaPunts(); pintaContingut(); enllacos();
 }
 
 function respostaAlumne(){
@@ -182,6 +254,13 @@ $('resposta').addEventListener('input', () => {
   enllacos();
 });
 
+function marca(v){ const p = actual(); if (!p) return; desaEstat(p.id, v); pintaPunts(); pintaLinia(); }
+function autoavaluacio(lloc){
+  lloc.insertAdjacentHTML('beforeend', '<div class="auto"><button class="a">✓ La tinc assolida</button><button class="r">↺ L\'he de repassar</button></div>');
+  const box = lloc.querySelector('.auto');
+  box.querySelector('.a').onclick = () => { marca('ok'); box.innerHTML = '<span class="ok">Marcada com a assolida.</span>'; };
+  box.querySelector('.r').onclick = () => { marca('rep'); box.innerHTML = '<span class="note">Marcada per repassar.</span>'; };
+}
 $('comprova').onclick = () => {
   const p = actual(); if (!p) return;
   if (!respostaAlumne()){ $('feedback').innerHTML = '<span class="ko">Primer respon la pregunta.</span>'; return; }
@@ -190,18 +269,23 @@ $('comprova').onclick = () => {
     const tri = +document.querySelector('input[name=opt]:checked').value, ok = tri === p.correcta;
     document.querySelectorAll('.opt').forEach((l,i) => { l.classList.remove('ok','ko'); if (i === tri) l.classList.add(ok ? 'ok' : 'ko'); });
     $('feedback').innerHTML = ok ? '<span class="ok">Correcte.</span>' : '<span class="ko">No és correcte. Torna-ho a provar o parla-ho amb el tutor.</span>';
-  } else $('feedback').innerHTML = '<span class="ok">Desada. Revisa-la amb el tutor o mira la resposta.</span>';
+    if (ok) marca('ok'); else if (estats[p.id] !== 'ok') marca('ko');
+  } else {
+    $('feedback').innerHTML = '<span class="note">Compara-la amb la resposta model o revisa-la amb el tutor. Com la valores?</span>';
+    autoavaluacio($('feedback'));
+  }
   enllacos();
 };
 $('veure').onclick = () => {
   const p = actual(); if (!p) return;
   if (p.tipus === 'test') document.querySelectorAll('.opt')[p.correcta]?.classList.add('ok');
   const cap = p.tipus === 'test' ? `<strong>${esc(p.opcions[p.correcta])}</strong>. ` : '';
-  $('feedback').innerHTML = `<p class="model">${cap}${esc(p.resposta || '')}</p>`;
+  $('feedback').innerHTML = `<p class="model">${cap}${esc(p.resposta || (p.tipus === 'oberta' ? 'Aquesta pregunta encara no té resposta model. Revisa-la amb el tutor.' : ''))}</p>`;
+  if (p.tipus === 'oberta') autoavaluacio($('feedback'));
+  else if (estats[p.id] !== 'ok') marca('rep');
 };
 $('ant').onclick = () => { if (idx > 0){ idx--; mostra(); } };
 $('seg').onclick = () => { if (idx < llista.length - 1){ idx++; mostra(); } };
-$('filtre').onchange = construeix;
 
 // ---------- Instruccions del tutor ----------
 function sistema(){
@@ -222,7 +306,7 @@ COM HAS D'ACTUAR
 ${C.instruccionsTutor ? '- ' + C.instruccionsTutor : ''}
 
 PREGUNTA QUE ESTÀ TREBALLANT L'ESTUDIANT (tema: ${p.tema || '—'})
-${p.enunciat}${opcions}
+${p.enunciat}${p.dades ? '\nDades:\n' + p.dades.map(r => r.join(' | ')).join('\n') : ''}${opcions}${p.ajuda ? '\nNota per interpretar les puntuacions: ' + p.ajuda : ''}
 
 INFORMACIÓ RESERVADA PER AL TUTOR (no la copiïs literalment a l'estudiant)
 Resposta model: ${p.resposta || '—'}
@@ -248,6 +332,12 @@ $('copia').onclick = async () => {
 };
 
 // ---------- Amb API: xat a la pàgina ----------
+const PROV = {
+  gemini:{models:['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'], ajuda:'Clau gratuïta a <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.'},
+  openai:{models:['gpt-5-mini','gpt-6.1-terra'], ajuda:'Clau a <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a> (cal saldo; ChatGPT Plus no inclou API).'},
+  anthropic:{models:['claude-haiku-5-5','claude-sonnet-5-5'], ajuda:'Clau a <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (cal saldo; Claude Pro no inclou API).'},
+  openrouter:{models:[], ajuda:'Clau a <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai</a>. Els models acabats en «:free» són gratuïts.'}
+};
 function carregaProv(){
   const pv = $('prov').value, d = PROV[pv];
   $('models').innerHTML = d.models.map(m => `<option value="${esc(m)}">`).join('');
@@ -324,7 +414,9 @@ $('recorda').checked = store.get('recorda') === '1';
 if (store.get('prov')) $('prov').value = store.get('prov');
 carregaProv();
 if (!$('clau').value) $('cfgbox').open = true;
-construeix();
+let inici = +store.get('sessio');
+if (!(inici >= 0 && inici < SES.length) || (!SES[inici].qs.length && !SES[inici].simulacre)) inici = 0;
+triaSessio(inici);
 }
 </script>
 </body>
