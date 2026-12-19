@@ -10,7 +10,6 @@ window.CONFIG = {
     { num: 6,  data: "21/10", temes: ["1.5"] },
     { num: 8,  data: "04/11", temes: ["1.6"] },
     { num: 11, data: "25/11", temes: ["1.7", "1.8"] },
-    { num: 13, data: "09/12", titol: "Laboratori · simulacre d'examen", simulacre: 20 },
     { num: 15, data: "03/02", temes: ["1.9"] },
     { num: 17, data: "17/02", temes: ["1.10"] },
     { num: 19, data: "03/03", temes: ["1.11"] },
