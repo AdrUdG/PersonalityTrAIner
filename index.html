@@ -32,7 +32,7 @@ a{color:var(--acc)}
 </style>
 <div class="barra">
   <strong id="nom"></strong>
-  <nav id="botons" aria-label="Menú"><!-- Aquí aniran els botons futurs --><button class="mode" id="modeBtn" type="button"></button></nav>
+  <nav id="botons" aria-label="Menú"><!-- Aquí aniran els botons futurs --><button class="mode" id="surt" type="button" hidden>Surt</button><button class="mode" id="modeBtn" type="button"></button></nav>
 </div>
 
 <style>
@@ -53,6 +53,29 @@ a{color:var(--acc)}
 .contingut button.on{color:var(--acc)}
 .contingut .cap{color:var(--mut);display:inline-flex;align-items:center;min-height:28px}
 </style>
+<style>
+.porta[hidden]{display:none}
+.porta{max-width:420px;margin:12vh auto 0;display:flex;flex-direction:column;gap:6px}
+.porta h1{font-size:clamp(26px,3vw,34px);font-weight:300;letter-spacing:-.01em;margin:0}
+.porta form{display:flex;flex-direction:column;gap:6px;margin-top:28px}
+.porta input{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;font-size:16px;min-height:44px}
+.porta input:focus{border-color:var(--blau2);outline:none}
+.porta .pri{align-self:flex-start;margin-top:14px}
+#pMsg{min-height:44px;margin-top:10px}#pMsg.ko{color:var(--ko)}#pMsg.ok{color:var(--ok)}
+.porta .lnk{align-self:flex-start;font-size:13px;min-height:32px}
+</style>
+<section class="porta" id="porta" hidden>
+  <h1>Accés</h1>
+  <p class="note">Escriu el número d'usuari que t'ha donat el professor i el teu correu. El primer cop, el professor haurà d'autoritzar l'accés.</p>
+  <form id="formPorta">
+    <input id="pNum" inputmode="numeric" autocomplete="off" placeholder="Número d'usuari" aria-label="Número d'usuari" required>
+    <input id="pCorreu" type="email" autocomplete="email" placeholder="Correu" aria-label="Correu" required>
+    <button class="pri" id="pEntra">Entra</button>
+  </form>
+  <p class="note" id="pMsg" aria-live="polite"></p>
+  <button class="lnk" id="pCanvia" type="button" hidden>Fer servir un altre número o correu</button>
+</section>
+<div id="app" hidden>
 <nav class="linia" id="linia" aria-label="Sessions del curs"></nav>
 <div class="contingut" id="contingut"></div>
 
@@ -128,7 +151,11 @@ h2{font-size:13px;font-weight:400;margin:0 0 8px;color:var(--acc);letter-spacing
 .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:14px 0 8px}
 .cfg select,.cfg input{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;min-height:44px;font-size:16px;width:100%}
 .cfg option{background:var(--panel)}
-#xat{display:flex;flex-direction:column;gap:14px;margin:20px 0;min-height:120px}
+#xat{display:flex;flex-direction:column;gap:14px;margin:8px 0 20px;min-height:120px;max-height:min(58vh,560px);overflow-y:auto;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--track) transparent}
+#xat.desborda{-webkit-mask-image:linear-gradient(transparent,#000 28px);mask-image:linear-gradient(transparent,#000 28px)}
+#xat.tot{max-height:none;-webkit-mask-image:none;mask-image:none}
+.xatcap{display:flex;justify-content:flex-end;min-height:20px}
+.xatcap button{font-size:12px;color:var(--mut)}.xatcap button:hover{color:var(--acc)}
 .msg{font-size:15px;overflow-wrap:anywhere}.msg p{margin:0 0 6px}.msg p:last-child{margin:0}
 .msg.u{align-self:flex-end;background:var(--bubble);border-radius:12px;padding:10px 14px;max-width:85%}
 .msg.a{border-left:1px solid var(--acc);padding-left:14px}
@@ -165,6 +192,7 @@ h2{font-size:13px;font-weight:400;margin:0 0 8px;color:var(--acc);letter-spacing
     <p class="note" id="ajuda" style="margin-top:6px"></p>
     <div class="acc" style="margin-top:10px"><button class="pri" id="prova" type="button">Prova la connexió</button><span class="note" id="resultat" aria-live="polite"></span></div>
   </details>
+  <div class="xatcap"><button id="xatTot" type="button" hidden>↑ Mostra tota la conversa</button></div>
   <div id="xat" aria-live="polite"></div>
   <form id="formXat">
     <textarea id="entrada" rows="1" placeholder="Escriu al tutor…" aria-label="Missatge al tutor"></textarea>
@@ -176,7 +204,17 @@ h2{font-size:13px;font-weight:400;margin:0 0 8px;color:var(--acc);letter-spacing
 </section>
 </div>
 
-<footer id="peu" style="margin-top:40px;font-size:12px;color:var(--mut)"></footer>
+</div>
+<style>
+.peu{margin-top:72px;padding:18px 0 4px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;font-size:12px;line-height:1.5;color:var(--dim2)}
+.peu img{height:22px;width:auto;flex:none;opacity:.9}
+:root:not([data-tema=clar]) .peu img{filter:brightness(0) invert(1);opacity:.55}
+.peu p{margin:0}.peu span{margin:0 8px;opacity:.5}
+</style>
+<footer class="peu" id="peu">
+  <img alt="Universitat de Girona" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABYBAMAAACkFazvAAAAMFBMVEUAFIkAFIkAFIkAFIkAFIkAFIkAFIkAFIkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABClzmDAAAAEHRSTlMA/DHRjEtrrQAAAAAAAAAA/eD0/wAAAxxJREFUeNrtl8+LFEcUxz/9eqaXJRvdt23YW6yNrDkYZcYfEQy4u4EIIQd33Y0EFDL+wouHXRT8YwSZm5BcFC+BENmLF3NwQCQhIaQhEUXRHVEjzux059A9M13dSi141Lr1t771qt6ret/3GopjZLYESQnptHGPhYkS5JeQ0f9eOA1VVGddZ6ru9Gu/meJCQJaeDHZ/GHnjnfULrT4wdQnwoHqumV+29c6m/GcwGuHDzE+28edB/qsXv0CotGx3o27DAroNfA5HFrYr4nbVQv54KaxayOlVeHXIgjy84AP2/jUA4tSsDIOw+xdm8MuxK1y4LjO1xXUHK+OcqLlI3kcSOUm+J7VVp6XYf/W782GMyVMnJ/6C9+Mthri0AOTs5sLtfZI9SDH9dxnsiORxyl4aT36OoLIGsBVmWmmmQtLPjOq5JkijiRwFthkIDcHONIeeZbt+1ty22IivG2BKw0wp+vkmKbKg+0DqOgv4mr7yqhqLVE2pnjZy3vUKPq6TpIoSlUOw/fze1OIyuwC6xmQO5bLs0WUCAGmSellLcmcSNSD1cF5WNIRK5k+WMXmSrzXwNQRfJ990LQdpZ2L7cc6TAqkVRKRe1XJTNilICbxGWPNSlNgRk3qZtJ4nxH3BEnu7OHc6fCC+3aD6WAoFZFBGItYBuEoHKdQXb+hDbIbeVbIlCREyJMWQIyXZkiQAj05/pmtoDUkdGAc4GIMH8/3t24zkgjnPPwY+bR2DruGK4TixgXt0Zq0KF148n97nlGpY36IazsOChifZXtdlAE6palYKRVX1iKo2QFZUVfXzzNbSHt2fZUFQD7+U8JBJk7Su+796r2fvwJh2U771v3/g7OHu+6PGVYRlU8VsdtaQXqV9zUXqCV7obEMmGNHdroam5lXHOPP3APk1a40WB8jEDxz2qFud2PQtYPGGZWtNsMP05zKM3CiIofCvfYQrcMBGvsEn/trar/fd3Sd2D3sTD5izmsjkWakZ9QCm5wbS9WGzMtaWPQP9WvvxdWGZm5ybNK74BupqFwFWwg28Qm9iAz8SQbwBUlLuKf8HnXW3unb4uOsAAAAASUVORK5CYII=">
+  <p>Amb el suport de la Facultat d'Educació i Psicologia de la Universitat de Girona i de TutorIA<span>·</span>Adrià Vilà Balló i Àlex Argelaguet<span>·</span>© 2026</p>
+</footer>
 </main>
 
 <script>
@@ -185,11 +223,7 @@ window.V = Math.floor(Date.now() / 60000);
 document.write('<script src="preguntes.js?v=' + V + '"><\/script>');
 </script>
 <script>
-// Un fitxer de preguntes per a cada tema de les sessions (temes/1.1.js, temes/1.2.js...)
-for (const s of (window.CONFIG && window.CONFIG.sessions) || []) for (const t of s.temes || []) document.write('<script src="temes/' + t + '.js?v=' + V + '" onerror="this.remove()"><\/script>');
-</script>
-<script>
-{
+window.iniciaApp = function(){
 const C = window.CONFIG || {}, ALL = window.PREGUNTES || [];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,7 +233,7 @@ const codiTema = p => (String(p.tema || '').match(/^(\d+\.\d+)/) || [])[1] || ''
 
 const titol = (C.nom || C.assignatura || 'Pràctica') + (C.nom && C.assignatura ? ' · ' + C.assignatura : '');
 document.title = titol; $('nom').textContent = titol;
-$('peu').textContent = [C.assignatura, C.universitat].filter(Boolean).join(' · ') + '. El progrés es desa només en aquest navegador. Les respostes de la IA poden contenir errors.';
+
 
 // ---------- Progrés (desat al navegador) ----------
 let estats = {};
@@ -512,6 +546,10 @@ function md(t){
 }
 function pintaXat(extra){
   $('xat').innerHTML = (xat.length || extra ? '' : '<p class="note">Respon la pregunta i comenta-la amb el tutor. T\'ajudarà a raonar sense donar-te la solució.</p>') + xat.map(m => m.role === 'sep' ? `<div class="sep">${esc(m.text.length > 90 ? m.text.slice(0, 90) + '…' : m.text)}</div>` : `<div class="msg ${m.role === 'user' ? 'u' : 'a'}">${md(m.text)}</div>`).join('') + (extra || '');
+  const x = $('xat'); x.scrollTop = x.scrollHeight;
+  const desb = x.scrollHeight > x.clientHeight + 4 || x.classList.contains('tot');
+  x.classList.toggle('desborda', x.scrollHeight > x.clientHeight + 4 && !x.classList.contains('tot'));
+  $('xatTot').hidden = !desb;
 }
 let ocupat = false;
 async function envia(text){
@@ -527,6 +565,7 @@ async function envia(text){
 $('formXat').addEventListener('submit', e => { e.preventDefault(); const t = $('entrada').value; $('entrada').value = ''; envia(t); });
 $('entrada').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('formXat').requestSubmit(); } });
 $('comenta').onclick = () => envia(primerMissatge());
+$('xatTot').onclick = () => { const x = $('xat'), tot = x.classList.toggle('tot'); $('xatTot').textContent = tot ? '↓ Redueix la conversa' : '↑ Mostra tota la conversa'; pintaXat(); if (!tot) x.scrollTop = x.scrollHeight; };
 $('neteja').onclick = () => { xat = []; desaXat(); pintaXat(); };
 
 $('prova').onclick = async () => {
@@ -535,34 +574,39 @@ $('prova').onclick = async () => {
   catch(e){ r.className = 'ko'; r.textContent = e.message; }
 };
 
-const aplicaTema = t => { document.documentElement.dataset.tema = t; $('modeBtn').textContent = t === 'clar' ? '☾ Mode fosc' : '☀ Mode clar'; store.set('tema', t); };
-$('modeBtn').onclick = () => aplicaTema(document.documentElement.dataset.tema === 'clar' ? 'fosc' : 'clar');
-aplicaTema(store.get('tema') || 'fosc');
 
-// ---------- Material de classe (diapositives en PDF) ----------
-const MAT = C.materials || {}, existeix = {};
-const urlMaterial = t => MAT[t] ? MAT[t] : '';
-async function comprova(url){
-  const f = url.split('#')[0];
-  if (!(f in existeix)) existeix[f] = fetch(f + '?v=' + V, {method:'HEAD'}).then(r => r.ok).catch(() => false);
-  return existeix[f];
+// ---------- Material de classe (PDF privats, servits pel servidor) ----------
+const MAT = window.MATERIALS || {}, blobs = {};
+function urlBlob(t){
+  const f = MAT[t].fitxer;
+  if (!blobs[f]) blobs[f] = servidor({accio:'material', tema:t}).then(r => {
+    if (r.error || !r.b64) throw new Error(r.error || 'resposta buida');
+    const bin = atob(r.b64), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([u8], {type:'application/pdf'}));
+  }).catch(e => { delete blobs[f]; throw e; });
+  return blobs[f];
 }
-let visorUrl = '';
-async function actualitzaMaterial(){
-  const p = actual(), t = p ? codiTema(p) : '', url = urlMaterial(t);
-  const ok = url ? await comprova(url) : false;
-  if (actual() !== p) return;
+let visorKey = '';
+function actualitzaMaterial(){
+  const p = actual(), t = p ? codiTema(p) : '', ok = !!MAT[t];
   $('material').hidden = $('materialSep').hidden = !ok;
-  if (!$('visor').hidden){ if (ok) obreVisor(t, url); else $('visorTitol').textContent = `Tema ${t}: encara no hi ha material`; }
+  if (!$('visor').hidden){ if (ok) obreVisor(t); else $('visorTitol').textContent = `Tema ${t}: encara no hi ha material`; }
 }
-function obreVisor(t, url){
-  $('visorTitol').textContent = `Material · tema ${t}`;
-  $('visorNova').href = url;
-  if (url !== visorUrl){ visorUrl = url; $('visorFrame').src = url.split('#')[0] + '?v=' + V + (url.includes('#') ? '#' + url.split('#')[1] : ''); }
-  $('visor').hidden = false; $('cols').classList.add('amb-visor'); store.set('visor', '1');
+async function obreVisor(t){
+  $('visor').hidden = false; $('cols').classList.add('amb-visor');
+  const key = MAT[t].fitxer + '#' + MAT[t].pagina;
+  if (key === visorKey){ $('visorTitol').textContent = `Material · tema ${t}`; return; }
+  visorKey = key; $('visorTitol').textContent = 'Carregant el material…';
+  try {
+    const u = await urlBlob(t); if (visorKey !== key) return;
+    const src = u + '#page=' + MAT[t].pagina;
+    $('visorFrame').src = 'about:blank'; setTimeout(() => { $('visorFrame').src = src; }, 30);
+    $('visorNova').href = src; $('visorTitol').textContent = `Material · tema ${t}`;
+  } catch(e){ visorKey = ''; $('visorTitol').textContent = "No s'ha pogut carregar el material. Torna-ho a provar."; }
 }
-$('material').onclick = () => { const t = codiTema(actual()); if ($('visor').hidden) obreVisor(t, urlMaterial(t)); else tancaVisor(); };
-function tancaVisor(){ if (document.fullscreenElement) document.exitFullscreen(); $('visor').hidden = true; $('cols').classList.remove('amb-visor'); store.set('visor', ''); }
+$('material').onclick = () => { if ($('visor').hidden) obreVisor(codiTema(actual())); else tancaVisor(); };
+function tancaVisor(){ if (document.fullscreenElement) document.exitFullscreen(); $('visor').hidden = true; $('cols').classList.remove('amb-visor'); }
 $('visorTanca').onclick = tancaVisor;
 $('visorFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else $('visor').requestFullscreen?.(); };
 document.addEventListener('fullscreenchange', () => { $('visorFull').textContent = document.fullscreenElement ? '⤡ Surt de pantalla completa' : '⤢ Pantalla completa'; });
@@ -576,7 +620,53 @@ try { xat = JSON.parse(store.get('xat') || '[]') || []; } catch(e) { xat = []; }
 let inici = +store.get('sessio');
 if (!(inici >= 0 && inici < SES.length) || (!SES[inici].qs.length && !SES[inici].simulacre)) inici = 0;
 triaSessio(inici);
+};
+</script>
+<script>
+// ---------- Accés: número d'usuari + correu, autoritzat pel professor ----------
+const $0 = id => document.getElementById(id);
+const desa = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(e){} };
+const llegeix = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const aplicaTema = t => { document.documentElement.dataset.tema = t; $0('modeBtn').textContent = t === 'clar' ? '☾ Mode fosc' : '☀ Mode clar'; desa('tema', t); };
+$0('modeBtn').onclick = () => aplicaTema(document.documentElement.dataset.tema === 'clar' ? 'fosc' : 'clar');
+aplicaTema(llegeix('tema') || 'fosc');
+$0('nom').textContent = ((window.CONFIG || {}).nom || 'PersonalityTrAIner') + ' · ' + ((window.CONFIG || {}).assignatura || '');
+
+let acces = null;
+try { acces = JSON.parse(llegeix('acces') || 'null'); } catch(e){}
+async function servidor(q){
+  const url = (window.CONFIG || {}).servidor;
+  if (!url) throw new Error('sense servidor');
+  const res = await fetch(url, {method:'POST', body: JSON.stringify(Object.assign({}, q, acces))});
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
 }
+function missatge(t, cls){ $0('pMsg').textContent = t; $0('pMsg').className = 'note ' + (cls || ''); }
+async function entra(){
+  $0('porta').hidden = false; $0('pEntra').disabled = true; missatge('Comprovant…');
+  $0('pNum').value = acces.num; $0('pCorreu').value = acces.correu;
+  try {
+    const r = await servidor({accio:'entra'});
+    if (r.error){ missatge(r.error, 'ko'); desa('acces', null); acces = null; }
+    else if (r.estat === 'pendent'){ missatge("Sol·licitud enviada. Quan el professor l'autoritzi, torna a entrar amb aquest mateix número i correu.", ''); $0('pEntra').textContent = 'Torna-ho a comprovar'; $0('pCanvia').hidden = false; }
+    else if (r.estat === 'denegat'){ missatge("Aquest accés no està autoritzat. Parla amb el professor.", 'ko'); $0('pCanvia').hidden = false; }
+    else if (r.estat === 'autoritzat'){
+      window.PREGUNTES = r.preguntes || []; window.MATERIALS = r.materials || {};
+      $0('porta').hidden = true; $0('app').hidden = false; $0('surt').hidden = false;
+      window.iniciaApp();
+      return;
+    }
+  } catch(e){ missatge("No s'ha pogut connectar amb el servidor. Torna-ho a provar d'aquí a una estona.", 'ko'); }
+  $0('pEntra').disabled = false;
+}
+$0('formPorta').addEventListener('submit', e => {
+  e.preventDefault();
+  acces = {num: $0('pNum').value.trim(), correu: $0('pCorreu').value.trim().toLowerCase()};
+  desa('acces', JSON.stringify(acces)); entra();
+});
+$0('pCanvia').onclick = () => { desa('acces', null); acces = null; $0('pNum').value = $0('pCorreu').value = ''; $0('pEntra').textContent = 'Entra'; $0('pCanvia').hidden = true; missatge(''); $0('pNum').focus(); };
+$0('surt').onclick = () => { desa('acces', null); location.reload(); };
+if (acces && acces.num && acces.correu) entra(); else $0('porta').hidden = false;
 </script>
 </body>
 </html>
