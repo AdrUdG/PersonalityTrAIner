@@ -47,8 +47,8 @@ a{color:var(--acc)}
 .ses.buida{cursor:default;opacity:.45}
 .ses:not(.buida):not([aria-current=true]):hover{color:var(--mut)}
 .avui{position:absolute;top:13px;width:1px;height:17px;background:var(--dim)}
-.contingut{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:2px 28px;font-size:14px;line-height:1.4;color:var(--dim);margin:0 0 30px}
-.contingut .tms{display:flex;flex-wrap:wrap;gap:0 22px}
+.contingut{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:4px 40px;font-size:14px;line-height:1.4;color:var(--dim);margin:6px 0 36px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.contingut .tms{display:flex;flex-direction:column;align-items:flex-start;gap:0}
 .contingut button{font-size:14px;text-align:left;min-height:28px}
 .contingut button:hover{color:var(--mut)}
 .contingut button.on{color:var(--acc)}
@@ -93,7 +93,8 @@ a{color:var(--acc)}
 .visor:fullscreen{padding:10px}.visor:fullscreen iframe{height:auto;flex:1}
 @media(min-width:1200px){.cols.amb-visor{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}.cols.amb-visor .visor{position:sticky;top:12px;padding-right:clamp(24px,2.5vw,48px)}.cols.amb-visor .visor iframe{height:calc(100vh - 60px)}.cols.amb-visor>.preg{padding-left:clamp(24px,2.5vw,48px);border-left:1px solid var(--line)}}
 @media(min-width:900px) and (max-width:1199px){.cols.amb-visor .visor{grid-column:1 / -1;margin-bottom:32px}}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;color:var(--dim);letter-spacing:.02em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--dim);letter-spacing:.02em}
+.top>span:last-child{display:flex;gap:22px;align-items:center}
 .top .lnk{min-height:auto;font-size:13px;color:var(--dim)}.top .mat{color:var(--acc)}.top .mat:hover{text-decoration:underline}
 .punts{display:flex;gap:2px;margin:10px 0 28px}
 .punts button{flex:1;height:14px;padding:0;position:relative}
@@ -131,7 +132,8 @@ textarea:focus{border-color:var(--blau2);outline:none}
   <iframe id="visorFrame" title="Material de classe"></iframe>
 </section>
 <section class="preg">
-  <div class="top"><span id="meta"></span><span><button class="lnk mat" id="material" title="Mostra les diapositives del tema" hidden>▤ material del tema</button><span id="materialSep" hidden> · </span><button class="lnk" id="reinicia" title="Esborra les respostes i el progrés de tot el tema">reinicia el tema</button> · <button class="lnk" id="barreja" title="Barreja l'ordre">barreja</button></span></div>
+  <h2>Pregunta</h2>
+  <div class="top"><span id="meta"></span><span><button class="lnk mat" id="material" title="Mostra les diapositives del tema" hidden>▤ material del tema</button><span id="materialSep" hidden></span><button class="lnk" id="reinicia" title="Esborra les respostes i el progrés de tot el tema">reinicia el tema</button><button class="lnk" id="barreja" title="Barreja l'ordre">barreja</button></span></div>
   <div class="punts" id="punts" aria-label="Preguntes de la sessió"></div>
   <p id="enunciat"></p>
   <div id="extra"></div>
@@ -150,7 +152,8 @@ h2{font-size:14px;font-weight:500;margin:0 0 8px;color:var(--acc);letter-spacing
 #cfgbox summary{cursor:pointer;font-size:13px;color:var(--mut);list-style:none;min-height:32px}
 #cfgbox summary:hover{color:var(--acc)}
 #cfgbox summary::-webkit-details-marker{display:none}
-.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:14px 0 8px}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin:14px 0 12px}
+.cfg #clau{grid-column:1 / -1}
 .cfg select,.cfg input{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;min-height:44px;font-size:16px;width:100%}
 .cfg option{background:var(--panel)}
 #xat{display:flex;flex-direction:column;gap:14px;margin:8px 0 20px;min-height:120px;max-height:min(58vh,560px);overflow-y:auto;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--track) transparent}
