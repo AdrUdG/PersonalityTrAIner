@@ -25,7 +25,7 @@ a{color:var(--acc)}
 <main>
 
 <style>
-.barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}
+.barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
 .barra strong{font-weight:500;font-size:15px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
 .barra strong::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px rgba(79,125,255,.7)}
 #botons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -262,8 +262,6 @@ function pintaLinia(){
     const buida = !s.simulacre && !s.qs.length;
     return `<button class="ses${buida ? ' buida' : ''}" data-i="${i}" ${buida ? 'disabled' : ''} aria-current="${i === sesIdx}" title="Sessió ${s.num} · ${esc(s.data)} · ${esc(s.titol || (s.temes || []).join(', '))}${buida ? '' : ' · ' + pct(s) + '%'}"><span class="pt" style="--p:${pct(s)}"></span>${s.num}${buida ? '' : `<small>${pct(s)}%</small>`}</button>`;
   }).join('');
-  const k = SES.findIndex(s => s.dia && s.dia > avui);
-  if (k > 0){ const b = $('linia').children[k]; const m = document.createElement('div'); m.className = 'avui'; m.title = 'Avui'; m.style.left = (b.offsetLeft - 1) + 'px'; $('linia').appendChild(m); }
   pintaContingut();
 }
 const NOMTEMA = {}; ALL.forEach(p => { NOMTEMA[codiTema(p)] = String(p.tema || '').replace(/^\d+\.\d+\.\s*/, ''); });
