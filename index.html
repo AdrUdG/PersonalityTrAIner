@@ -67,14 +67,14 @@ a{color:var(--acc)}
 </style>
 <section class="porta" id="porta" hidden>
   <h1>Accés</h1>
-  <p class="note">Escriu el número d'usuari que t'ha donat el professor i el teu correu. El primer cop, el professor haurà d'autoritzar l'accés.</p>
+  <p class="note">1. Escriu el teu correu i prem <b>Sol·licita accés</b>. Quan el professor l'autoritzi, rebràs un número d'usuari per correu.<br>2. Després, entra amb el correu i el número.</p>
   <form id="formPorta">
-    <input id="pNum" inputmode="numeric" autocomplete="off" placeholder="Número d'usuari" aria-label="Número d'usuari" required>
     <input id="pCorreu" type="email" autocomplete="email" placeholder="Correu" aria-label="Correu" required>
-    <button class="pri" id="pEntra">Entra</button>
+    <input id="pNum" inputmode="numeric" autocomplete="off" placeholder="Número d'usuari (quan l'hagis rebut)" aria-label="Número d'usuari">
+    <button class="pri" id="pEntra">Sol·licita accés</button>
   </form>
   <p class="note" id="pMsg" aria-live="polite"></p>
-  <button class="lnk" id="pCanvia" type="button" hidden>Fer servir un altre número o correu</button>
+  <button class="lnk" id="pCanvia" type="button" hidden>Fer servir un altre correu</button>
 </section>
 <div id="app" hidden style="margin-bottom:56px">
 <nav class="linia" id="linia" aria-label="Sessions del curs"></nav>
@@ -659,11 +659,12 @@ async function servidor(q){
 function missatge(t, cls){ $0('pMsg').textContent = t; $0('pMsg').className = 'note ' + (cls || ''); }
 async function entra(){
   $0('porta').hidden = false; $0('pEntra').disabled = true; missatge('Comprovant…');
-  $0('pNum').value = acces.num; $0('pCorreu').value = acces.correu;
+  $0('pNum').value = acces.num || ''; $0('pCorreu').value = acces.correu; botoPorta();
   try {
     const r = await servidor({accio:'entra'});
-    if (r.error){ missatge(r.error, 'ko'); desa('acces', null); acces = null; }
-    else if (r.estat === 'pendent'){ missatge("Sol·licitud enviada. Quan el professor l'autoritzi, torna a entrar amb aquest mateix número i correu.", ''); $0('pEntra').textContent = 'Torna-ho a comprovar'; $0('pCanvia').hidden = false; }
+    if (r.error){ missatge(r.error, 'ko'); if (acces.num){ acces.num = ''; desa('acces', JSON.stringify(acces)); } }
+    else if (r.estat === 'pendent'){ missatge(r.nou ? "Sol·licitud enviada. Quan el professor l'autoritzi, rebràs el número d'usuari en aquest correu." : "La teva sol·licitud encara està pendent. Quan el professor l'autoritzi, rebràs el número d'usuari per correu.", ''); $0('pCanvia').hidden = false; }
+    else if (r.estat === 'sense-numero'){ missatge("Ja tens l'accés autoritzat. Escriu el número d'usuari que has rebut per correu i prem Entra.", 'ok'); $0('pNum').focus(); }
     else if (r.estat === 'denegat'){ missatge("Aquest accés no està autoritzat. Parla amb el professor.", 'ko'); $0('pCanvia').hidden = false; }
     else if (r.estat === 'autoritzat'){
       window.PREGUNTES = r.preguntes || []; window.MATERIALS = r.materials || {};
@@ -674,14 +675,16 @@ async function entra(){
   } catch(e){ missatge("No s'ha pogut connectar amb el servidor. Torna-ho a provar d'aquí a una estona.", 'ko'); }
   $0('pEntra').disabled = false;
 }
+function botoPorta(){ $0('pEntra').textContent = $0('pNum').value.trim() ? 'Entra' : 'Sol·licita accés'; }
+$0('pNum').addEventListener('input', botoPorta);
 $0('formPorta').addEventListener('submit', e => {
   e.preventDefault();
-  acces = {num: $0('pNum').value.trim(), correu: $0('pCorreu').value.trim().toLowerCase()};
+  acces = {correu: $0('pCorreu').value.trim().toLowerCase(), num: $0('pNum').value.trim()};
   desa('acces', JSON.stringify(acces)); entra();
 });
-$0('pCanvia').onclick = () => { desa('acces', null); acces = null; $0('pNum').value = $0('pCorreu').value = ''; $0('pEntra').textContent = 'Entra'; $0('pCanvia').hidden = true; missatge(''); $0('pNum').focus(); };
+$0('pCanvia').onclick = () => { desa('acces', null); acces = null; $0('pNum').value = $0('pCorreu').value = ''; botoPorta(); $0('pCanvia').hidden = true; missatge(''); $0('pCorreu').focus(); };
 $0('surt').onclick = () => { desa('acces', null); location.reload(); };
-if (acces && acces.num && acces.correu) entra(); else $0('porta').hidden = false;
+if (acces && acces.correu) entra(); else $0('porta').hidden = false;
 </script>
 </body>
 </html>
