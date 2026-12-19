@@ -6,8 +6,8 @@
 <title>PersonalityTrAIner</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--blau:#001489;--blau2:#2f4bff;--acc:#4f7dff;--rep:#ff9f5a;--bg:#000;--ink:#f2f2f2;--mut:#a3a3ab;--line:rgba(255,255,255,.12);--ok:#7fe3b4;--ko:#ff8a80;--dim:#7a7a82;--dim2:#8a8a92;--fill:#9a9aa2;--track:#2a2a2e;--soft:#dcdce2;--soft2:#e4e4e8;--panel:#111;--stroke:rgba(255,255,255,.14);--bubble:rgba(0,20,137,.35);--glow:rgba(79,125,255,.25)}
-:root[data-tema=clar]{color-scheme:light;--blau2:#2f5bea;--acc:#2f5bea;--rep:#d9731a;--bg:#fff;--ink:#16161a;--mut:#55555d;--line:rgba(0,0,0,.12);--ok:#1a8a55;--ko:#d03b30;--dim:#6e6e76;--dim2:#6a6a72;--fill:#7c7c84;--track:#e6e6ea;--soft:#2a2a30;--soft2:#2a2a30;--panel:#fff;--stroke:rgba(0,0,0,.15);--bubble:rgba(47,91,234,.1);--glow:rgba(47,91,234,.2)}
+:root{color-scheme:dark;--blau:#001489;--blau2:#2f4bff;--acc:#6b93ff;--rep:#ff9f5a;--bg:#000;--ink:#ffffff;--mut:#c8c8d0;--line:rgba(255,255,255,.12);--ok:#7fe3b4;--ko:#ff8a80;--dim:#a4a4ac;--dim2:#acacb4;--fill:#9a9aa2;--track:#2a2a2e;--soft:#f0f0f4;--soft2:#f0f0f4;--panel:#111;--stroke:rgba(255,255,255,.14);--bubble:rgba(0,20,137,.35);--glow:rgba(79,125,255,.25)}
+:root[data-tema=clar]{color-scheme:light;--blau2:#2f5bea;--acc:#1f45cc;--rep:#d9731a;--bg:#fff;--ink:#000000;--mut:#3a3a42;--line:rgba(0,0,0,.12);--ok:#1a8a55;--ko:#d03b30;--dim:#4c4c54;--dim2:#505058;--fill:#7c7c84;--track:#e6e6ea;--soft:#111114;--soft2:#111114;--panel:#fff;--stroke:rgba(0,0,0,.15);--bubble:rgba(47,91,234,.1);--glow:rgba(47,91,234,.2)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16.5px/1.7 Sora,system-ui,sans-serif;min-height:100vh}
 main{margin:0;padding:0 clamp(20px,3vw,48px) 24px;min-height:100vh;display:flex;flex-direction:column}
@@ -16,6 +16,7 @@ button{background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:1px solid var(--acc);outline-offset:3px;border-radius:4px}
 a{color:var(--acc)}
 .note{font-size:14px;color:var(--mut);margin:0}
+::placeholder{color:var(--dim);opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>try{document.documentElement.dataset.tema=localStorage.getItem('tema')||'fosc'}catch(e){}</script>
