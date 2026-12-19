@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PersonalityTrAIner</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--blau:#001489;--blau2:#2f4bff;--crema:#f5e1a4;--bg:#000;--ink:#f2f2f2;--mut:#7c7c84;--line:rgba(255,255,255,.09);--ok:#7fe3b4;--ko:#ff8a80}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.65 Sora,system-ui,sans-serif;min-height:100vh}
+main{max-width:1440px;margin:auto;padding:0 clamp(20px,4vw,56px) 40px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid var(--crema);outline-offset:3px;border-radius:4px}
+a{color:var(--crema)}
+.barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;min-height:56px;margin-bottom:32px}
+.barra strong{font-weight:400;font-size:14px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.barra strong::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--crema);box-shadow:0 0 8px rgba(245,225,164,.7)}
+#botons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cols{display:grid;gap:48px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:start}.cols>section:first-child{padding-right:clamp(32px,4vw,72px)}.tutor{border-left:1px solid var(--line);padding-left:clamp(32px,4vw,72px)}}
+.tutor hr{display:none}
+.top{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mut);margin-bottom:16px;letter-spacing:.02em}
+.top select{background:none;border:0;color:var(--mut);font-size:13px;cursor:pointer}
+.top select option{background:#111}
+#enunciat{font-size:clamp(20px,1.8vw,25px);font-weight:300;line-height:1.4;margin:0 0 20px;letter-spacing:-.01em}
+.opt{display:flex;gap:12px;align-items:center;padding:7px 0;cursor:pointer;color:#bdbdc4;transition:color .15s}
+.opt:hover{color:var(--ink)}
+.opt input{accent-color:var(--crema);margin:0}
+.opt:has(input:checked){color:var(--crema)}
+.opt.ok,.opt.ok:has(input:checked){color:var(--ok)}.opt.ko,.opt.ko:has(input:checked){color:var(--ko)}
+textarea{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;resize:vertical;font-size:16px}
+textarea:focus{border-color:var(--blau2);outline:none}
+.acc{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:20px}
+.pri{color:var(--crema);min-height:44px;font-weight:400;font-size:15px}
+.pri:hover{text-decoration:underline;text-underline-offset:4px}.pri::after{content:' →'}
+.lnk{color:var(--mut);font-size:14px;min-height:44px}
+.lnk:hover{color:var(--ink)}
+#feedback{margin-top:16px;font-size:15px}#feedback .ok{color:var(--ok)}#feedback .ko{color:var(--ko)}
+.model{border-left:1px solid var(--crema);padding-left:14px;color:#cfcfd4}
+.nav{display:flex;justify-content:space-between;margin-top:20px}
+.nav button{color:var(--mut);min-height:44px;font-size:14px}.nav button:hover{color:var(--crema)}.nav button:disabled{visibility:hidden}
+h2{font-size:13px;font-weight:400;margin:0 0 8px;color:var(--crema);letter-spacing:.04em}
+.note{font-size:14px;color:var(--mut);margin:0}
+.ia{display:flex;flex-wrap:wrap;gap:6px 24px;margin:14px 0 4px}
+.ia button,.ia a{min-height:40px;font-size:15px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.ia button:hover,.ia a:hover{color:var(--crema)}.ia a::after{content:' ↗';color:var(--mut)}
+#api{margin-top:16px}
+#api summary{cursor:pointer;font-size:13px;color:var(--mut);list-style:none;min-height:32px}
+#api summary:hover{color:var(--crema)}
+#api summary::-webkit-details-marker{display:none}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:14px 0 8px}
+.cfg select,.cfg input{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;min-height:44px;font-size:16px;width:100%}
+.cfg option{background:#111}
+#xat{display:flex;flex-direction:column;gap:14px;margin:20px 0}
+.msg{font-size:15px;overflow-wrap:anywhere}.msg p{margin:0 0 6px}.msg p:last-child{margin:0}
+.msg.u{align-self:flex-end;background:rgba(0,20,137,.35);border-radius:12px;padding:10px 14px;max-width:85%}
+.msg.a{border-left:1px solid var(--crema);padding-left:14px}
+.msg.e{color:var(--ko);font-size:13px}.msg.w{color:var(--mut)}
+#formXat{display:flex;gap:10px;align-items:flex-end}
+#formXat textarea{min-height:48px}
+footer{margin-top:40px;font-size:12px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="barra">
+    <strong id="nom"></strong>
+    <nav id="botons" aria-label="Menú"><!-- Aquí aniran els botons futurs --></nav>
+  </div>
+  <div class="cols">
+  <section>
+  <div class="top"><span id="meta"></span><select id="filtre" aria-label="Tema"></select></div>
+
+  <p id="enunciat"></p>
+  <div id="resposta"></div>
+  <div class="acc">
+    <button class="pri" id="comprova">Comprova</button>
+    <button class="lnk" id="veure">Veure la resposta</button>
+  </div>
+  <div id="feedback"></div>
+  <div class="nav"><button id="ant">← Anterior</button><button id="seg">Següent →</button></div>
+
+  </section>
+
+  <section class="tutor">
+  <hr>
+  <h2>Tutor socràtic</h2>
+  <p class="note">Obre la pregunta i la teva resposta al teu assistent d'IA. T'ajudarà a raonar sense donar-te la solució.</p>
+  <div class="ia">
+    <a id="obreGPT" href="#" target="_blank" rel="noopener">ChatGPT</a>
+    <a id="obreClaude" href="#" target="_blank" rel="noopener">Claude</a>
+    <button id="copia">Copiar per a un altre (Gemini, Copilot…)</button>
+  </div>
+  <p class="note" id="copiat" aria-live="polite"></p>
+
+  <details id="api">
+    <summary>Tens una clau d'API? Fes servir el tutor aquí mateix →</summary>
+    <div class="cfg">
+      <select id="prov" aria-label="Proveïdor">
+        <option value="gemini">Google Gemini</option>
+        <option value="openai">OpenAI</option>
+        <option value="anthropic">Anthropic (Claude)</option>
+        <option value="openrouter">OpenRouter</option>
+      </select>
+      <input id="model" list="models" autocomplete="off" aria-label="Model">
+      <input id="clau" type="password" autocomplete="off" placeholder="Clau d'API" aria-label="Clau d'API">
+    </div>
+    <datalist id="models"></datalist>
+    <label class="note"><input type="checkbox" id="recorda"> Recorda la clau en aquest navegador</label>
+    <p class="note" id="ajuda" style="margin-top:6px"></p>
+    <div id="xat" aria-live="polite"></div>
+    <form id="formXat">
+      <textarea id="entrada" rows="1" placeholder="Escriu al tutor…" aria-label="Missatge al tutor"></textarea>
+      <button class="pri" id="envia">Envia</button>
+    </form>
+    <div class="acc" style="margin-top:8px"><button class="lnk" id="comenta">Comentar la meva resposta</button><button class="lnk" id="neteja">Començar de nou</button></div>
+  </details>
+  </section>
+  </div>
+
+  <footer id="peu"></footer>
+</main>
+
+<script src="preguntes.js"></script>
+<script>
+{
+const C = window.CONFIG || {}, ALL = window.PREGUNTES || [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const L = i => String.fromCharCode(97 + i);
+
+document.title = (C.nom || C.assignatura || 'Pràctica') + (C.nom && C.assignatura ? ' · ' + C.assignatura : '');
+$('nom').textContent = (C.nom || C.assignatura || 'Pràctica') + (C.nom && C.assignatura ? ' · ' + C.assignatura : '');
+$('peu').textContent = [C.assignatura, C.universitat].filter(Boolean).join(' · ') + '. Les respostes de la IA poden contenir errors.';
+
+const PROV = {
+  gemini:{models:['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'], ajuda:'Clau gratuïta a <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.'},
+  openai:{models:['gpt-5-mini','gpt-6.1-terra'], ajuda:'Clau a <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a> (cal saldo; ChatGPT Plus no inclou API).'},
+  anthropic:{models:['claude-haiku-5-5','claude-sonnet-5-5'], ajuda:'Clau a <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (cal saldo; Claude Pro no inclou API).'},
+  openrouter:{models:[], ajuda:'Clau a <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai</a>. Els models acabats en «:free» són gratuïts.'}
+};
+
+// ---------- Preguntes ----------
+const temes = [...new Set(ALL.map(p => p.tema).filter(Boolean))];
+$('filtre').innerHTML = '<option value="">Tots els temes</option><option value="*">Ordre aleatori</option>' + temes.map(t => `<option>${esc(t)}</option>`).join('');
+let llista = [], idx = 0, xat = [], comprovada = false;
+
+function construeix(){
+  const t = $('filtre').value;
+  llista = ALL.filter(p => !t || t === '*' || p.tema === t);
+  if (t === '*') for (let i = llista.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [llista[i],llista[j]] = [llista[j],llista[i]]; }
+  idx = 0; mostra();
+}
+const actual = () => llista[idx];
+
+function mostra(){
+  const p = actual();
+  xat = []; comprovada = false; pintaXat(); $('feedback').innerHTML = ''; $('copiat').textContent = '';
+  if (!p){ $('enunciat').textContent = 'No hi ha preguntes.'; $('resposta').innerHTML = ''; $('meta').textContent = ''; return; }
+  $('meta').textContent = `${idx+1} / ${llista.length}` + (p.tema ? ` · ${p.tema}` : '');
+  $('enunciat').textContent = p.enunciat;
+  $('resposta').innerHTML = p.tipus === 'test'
+    ? p.opcions.map((o,i) => `<label class="opt"><input type="radio" name="opt" value="${i}"><span>${esc(o)}</span></label>`).join('')
+    : '<textarea id="oberta" rows="5" placeholder="Escriu la teva resposta…" aria-label="Resposta"></textarea>';
+  const desat = store.get('resp_' + p.id);
+  if (desat != null){ if (p.tipus === 'test'){ const r = document.querySelector(`input[name=opt][value="${desat}"]`); if (r) r.checked = true; } else $('oberta').value = desat; }
+  $('ant').disabled = idx === 0; $('seg').disabled = idx >= llista.length - 1;
+  enllacos();
+}
+
+function respostaAlumne(){
+  const p = actual(); if (!p) return '';
+  if (p.tipus === 'test'){ const r = document.querySelector('input[name=opt]:checked'); return r ? `${L(+r.value)}) ${p.opcions[r.value]}` : ''; }
+  return ($('oberta')?.value || '').trim();
+}
+
+$('resposta').addEventListener('input', () => {
+  const p = actual(); if (!p) return;
+  const v = p.tipus === 'test' ? document.querySelector('input[name=opt]:checked')?.value : $('oberta').value;
+  if (v != null) store.set('resp_' + p.id, v);
+  document.querySelectorAll('.opt').forEach(l => l.classList.remove('ok','ko'));
+  enllacos();
+});
+
+$('comprova').onclick = () => {
+  const p = actual(); if (!p) return;
+  if (!respostaAlumne()){ $('feedback').innerHTML = '<span class="ko">Primer respon la pregunta.</span>'; return; }
+  comprovada = true;
+  if (p.tipus === 'test'){
+    const tri = +document.querySelector('input[name=opt]:checked').value, ok = tri === p.correcta;
+    document.querySelectorAll('.opt').forEach((l,i) => { l.classList.remove('ok','ko'); if (i === tri) l.classList.add(ok ? 'ok' : 'ko'); });
+    $('feedback').innerHTML = ok ? '<span class="ok">Correcte.</span>' : '<span class="ko">No és correcte. Torna-ho a provar o parla-ho amb el tutor.</span>';
+  } else $('feedback').innerHTML = '<span class="ok">Desada. Revisa-la amb el tutor o mira la resposta.</span>';
+  enllacos();
+};
+$('veure').onclick = () => {
+  const p = actual(); if (!p) return;
+  if (p.tipus === 'test') document.querySelectorAll('.opt')[p.correcta]?.classList.add('ok');
+  const cap = p.tipus === 'test' ? `<strong>${esc(p.opcions[p.correcta])}</strong>. ` : '';
+  $('feedback').innerHTML = `<p class="model">${cap}${esc(p.resposta || '')}</p>`;
+};
+$('ant').onclick = () => { if (idx > 0){ idx--; mostra(); } };
+$('seg').onclick = () => { if (idx < llista.length - 1){ idx++; mostra(); } };
+$('filtre').onchange = construeix;
+
+// ---------- Instruccions del tutor ----------
+function sistema(){
+  const p = actual();
+  const opcions = p.tipus === 'test' ? '\nOpcions:\n' + p.opcions.map((o,i) => `${L(i)}) ${o}`).join('\n') + `\nResposta correcta: ${L(p.correcta)}) ${p.opcions[p.correcta]}` : '';
+  return `Ets un tutor socràtic de l'assignatura "${C.assignatura || ''}" (${C.universitat || ''}), en el grau de Psicologia. Parles sempre en català, amb un to proper i respectuós.
+
+COM HAS D'ACTUAR
+- El teu objectiu és que l'estudiant arribi a la resposta pel seu compte. No li donis la resposta correcta directament.
+- Fes una sola pregunta a cada torn, breu i ben enfocada, que l'ajudi a fer el pas següent del raonament.
+- Parteix del que l'estudiant ja ha dit: reconeix el que està ben encaminat i ajuda'l a detectar per si mateix els errors o llacunes.
+- Si està encallat, dona-li una pista progressivament més concreta (concepte, autor, exemple, contrast entre opcions), però continua demanant-li que raoni.
+- Si l'estudiant ho ha intentat diverses vegades i et demana explícitament la resposta, pots donar-la, explicant el perquè i comprovant després que l'ha entesa amb una pregunta.
+- Quan l'estudiant arribi a una bona resposta, confirma-ho, fes una síntesi breu i proposa-li una pregunta d'aplicació.
+- Respostes curtes (unes 120 paraules com a màxim). Res de llistes llargues.
+- Basa't en coneixement acadèmic consolidat de psicologia de la personalitat. Si no n'estàs segur, digues-ho.
+- Mantén-te en el tema de l'assignatura.
+${C.instruccionsTutor ? '- ' + C.instruccionsTutor : ''}
+
+PREGUNTA QUE ESTÀ TREBALLANT L'ESTUDIANT (tema: ${p.tema || '—'})
+${p.enunciat}${opcions}
+
+INFORMACIÓ RESERVADA PER AL TUTOR (no la copiïs literalment a l'estudiant)
+Resposta model: ${p.resposta || '—'}
+Notes del professor: ${p.pistes || '—'}`;
+}
+function primerMissatge(){
+  const r = respostaAlumne();
+  return r ? `La meva resposta és: ${r}\n${comprovada && actual().tipus === 'test' ? '(Ja l\'he comprovada.) ' : ''}Ajuda'm a revisar-la i a entendre-ho millor.`
+           : 'Encara no sé com respondre aquesta pregunta. Ajuda\'m a començar.';
+}
+const promptComplet = () => sistema() + '\n\nComença ara la tutoria. Missatge de l\'estudiant:\n' + primerMissatge();
+
+// ---------- Sense API: obrir al propi assistent ----------
+function enllacos(){
+  if (!actual()) return;
+  const q = encodeURIComponent(promptComplet());
+  $('obreGPT').href = 'https://chatgpt.com/?q=' + q;
+  $('obreClaude').href = 'https://claude.ai/new?q=' + q;
+}
+$('copia').onclick = async () => {
+  try { await navigator.clipboard.writeText(promptComplet()); $('copiat').textContent = 'Copiat. Enganxa-ho en un xat nou del teu assistent.'; }
+  catch(e){ $('copiat').innerHTML = 'Selecciona el text i copia\'l (Ctrl+C / Cmd+C):<textarea rows="4" readonly style="margin-top:8px"></textarea>'; const t = $('copiat').querySelector('textarea'); t.value = promptComplet(); t.focus(); t.select(); }
+};
+
+// ---------- Amb API: xat a la pàgina ----------
+function carregaProv(){
+  const pv = $('prov').value, d = PROV[pv];
+  $('models').innerHTML = d.models.map(m => `<option value="${esc(m)}">`).join('');
+  $('model').value = store.get('model_' + pv) || d.models[0] || '';
+  $('model').placeholder = pv === 'openrouter' ? 'proveïdor/model:free' : 'Model';
+  $('clau').value = store.get('clau_' + pv) || '';
+  $('ajuda').innerHTML = d.ajuda;
+}
+$('prov').onchange = () => { store.set('prov', $('prov').value); carregaProv(); };
+$('model').onchange = () => store.set('model_' + $('prov').value, $('model').value.trim());
+$('clau').oninput = () => { if ($('recorda').checked) store.set('clau_' + $('prov').value, $('clau').value.trim()); };
+$('recorda').onchange = () => {
+  store.set('recorda', $('recorda').checked ? '1' : '');
+  if ($('recorda').checked) store.set('clau_' + $('prov').value, $('clau').value.trim());
+  else Object.keys(PROV).forEach(k => store.del('clau_' + k));
+};
+$('api').addEventListener('toggle', () => store.set('api', $('api').open ? '1' : ''));
+
+async function crida(){
+  const pv = $('prov').value, key = $('clau').value.trim(), model = $('model').value.trim(), sys = sistema();
+  if (!key) throw new Error('Falta la clau d\'API.');
+  if (!model) throw new Error('Falta el nom del model.');
+  let url, headers = {'content-type':'application/json'}, body, llegeix;
+  if (pv === 'anthropic'){
+    url = 'https://api.anthropic.com/v1/messages';
+    Object.assign(headers, {'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'});
+    body = {model, max_tokens:800, system:sys, messages:xat.map(m => ({role:m.role, content:m.text}))};
+    llegeix = d => (d.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
+  } else if (pv === 'gemini'){
+    url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    body = {systemInstruction:{parts:[{text:sys}]}, contents:xat.map(m => ({role:m.role === 'assistant' ? 'model' : 'user', parts:[{text:m.text}]}))};
+    llegeix = d => (d.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+  } else {
+    url = pv === 'openai' ? 'https://api.openai.com/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
+    headers.authorization = 'Bearer ' + key;
+    if (pv === 'openrouter'){ headers['HTTP-Referer'] = location.origin; headers['X-Title'] = 'Tutor socratic'; }
+    body = {model, messages:[{role:'system', content:sys}, ...xat.map(m => ({role:m.role, content:m.text}))]};
+    llegeix = d => d.choices?.[0]?.message?.content || '';
+  }
+  const res = await fetch(url, {method:'POST', headers, body:JSON.stringify(body)});
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok){
+    const pista = res.status === 401 || res.status === 403 ? ' Comprova la clau.' : res.status === 429 ? ' Massa peticions o sense saldo.' : res.status === 404 ? ' Comprova el nom del model.' : '';
+    throw new Error(`Error ${res.status}.${pista} ${d.error?.message || ''}`);
+  }
+  const t = llegeix(d).trim();
+  if (!t) throw new Error('El model no ha retornat text. Prova un altre model.');
+  return t;
+}
+function md(t){
+  return esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>')
+    .split(/\n{2,}/).map(par => '<p>' + par.replace(/\n/g,'<br>') + '</p>').join('');
+}
+function pintaXat(extra){
+  $('xat').innerHTML = xat.map(m => `<div class="msg ${m.role === 'user' ? 'u' : 'a'}">${md(m.text)}</div>`).join('') + (extra || '');
+}
+let ocupat = false;
+async function envia(text){
+  if (ocupat || !text.trim() || !actual()) return;
+  ocupat = true; $('envia').disabled = true;
+  xat.push({role:'user', text:text.trim()});
+  pintaXat('<div class="msg w">…</div>');
+  try { xat.push({role:'assistant', text:await crida()}); pintaXat(); }
+  catch(e){ xat.pop(); pintaXat(`<div class="msg e">${esc(e.message)}</div>`); }
+  ocupat = false; $('envia').disabled = false;
+}
+$('formXat').addEventListener('submit', e => { e.preventDefault(); const t = $('entrada').value; $('entrada').value = ''; envia(t); });
+$('entrada').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('formXat').requestSubmit(); } });
+$('comenta').onclick = () => envia(primerMissatge());
+$('neteja').onclick = () => { xat = []; pintaXat(); };
+
+// ---------- Inici ----------
+$('recorda').checked = store.get('recorda') === '1';
+if (store.get('prov')) $('prov').value = store.get('prov');
+carregaProv();
+$('api').open = store.get('api') === '1';
+construeix();
+}
+</script>
+</body>
+</html>
