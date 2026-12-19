@@ -58,9 +58,19 @@ a{color:var(--acc)}
 
 <style>
 .cols{display:grid;gap:48px}
-@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:start}.cols>section:first-child{padding-right:clamp(32px,4vw,72px)}.tutor{border-left:1px solid var(--line);padding-left:clamp(32px,4vw,72px)}}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:start}.cols>.preg{padding-right:clamp(32px,4vw,72px)}.tutor{border-left:1px solid var(--line);padding-left:clamp(32px,4vw,72px)}}
+.visor{display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.visor[hidden]{display:none}
+.visor .cap3{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:12px;color:var(--mut)}
+.visor .cap3 b{font-weight:400;color:var(--acc);margin-right:auto}
+.visor .cap3 button,.visor .cap3 a{font-size:12px;color:var(--mut);min-height:28px;text-decoration:none;display:inline-flex;align-items:center}
+.visor .cap3 button:hover,.visor .cap3 a:hover{color:var(--acc)}
+.visor iframe{width:100%;height:75vh;border:1px solid var(--line);border-radius:4px;background:#fff}
+.visor:fullscreen{padding:10px}.visor:fullscreen iframe{height:auto;flex:1}
+@media(min-width:1200px){.cols.amb-visor{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}.cols.amb-visor .visor{position:sticky;top:12px;padding-right:clamp(24px,2.5vw,48px)}.cols.amb-visor .visor iframe{height:calc(100vh - 60px)}.cols.amb-visor>.preg{padding-left:clamp(24px,2.5vw,48px);border-left:1px solid var(--line)}}
+@media(min-width:900px) and (max-width:1199px){.cols.amb-visor .visor{grid-column:1 / -1;margin-bottom:32px}}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px;color:var(--dim);letter-spacing:.02em}
-.top .lnk{min-height:auto;font-size:12px;color:var(--dim)}
+.top .lnk{min-height:auto;font-size:12px;color:var(--dim)}.top .mat{color:var(--acc)}.top .mat:hover{text-decoration:underline}
 .punts{display:flex;gap:2px;margin:10px 0 28px}
 .punts button{flex:1;height:14px;padding:0;position:relative}
 .punts button::after{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--stroke)}
@@ -91,9 +101,13 @@ textarea:focus{border-color:var(--blau2);outline:none}
 .nav{display:flex;justify-content:space-between;margin-top:20px}
 .nav button{color:var(--mut);min-height:44px;font-size:14px}.nav button:hover{color:var(--acc)}.nav button:disabled{visibility:hidden}
 </style>
-<div class="cols">
-<section>
-  <div class="top"><span id="meta"></span><button class="lnk" id="barreja" title="Barreja l'ordre">barreja</button></div>
+<div class="cols" id="cols">
+<section class="visor" id="visor" hidden aria-label="Material de classe">
+  <div class="cap3"><b id="visorTitol">Material</b><button id="visorFull" type="button">⤢ Pantalla completa</button><a id="visorNova" href="#" target="_blank" rel="noopener">Obre en una pestanya ↗</a><button id="visorTanca" type="button">✕ Tanca</button></div>
+  <iframe id="visorFrame" title="Material de classe"></iframe>
+</section>
+<section class="preg">
+  <div class="top"><span id="meta"></span><span><button class="lnk mat" id="material" title="Mostra les diapositives del tema" hidden>▤ material del tema</button><span id="materialSep" hidden> · </span><button class="lnk" id="barreja" title="Barreja l'ordre">barreja</button></span></div>
   <div class="punts" id="punts" aria-label="Preguntes de la sessió"></div>
   <p id="enunciat"></p>
   <div id="extra"></div>
@@ -256,7 +270,7 @@ function mostra(){
   const desat = store.get('resp_' + p.id);
   if (desat != null && p.tipus !== 'test') $('oberta').value = desat;
   $('ant').disabled = idx === 0; $('seg').disabled = idx >= llista.length - 1;
-  pintaPunts(); pintaContingut(); enllacos();
+  pintaPunts(); pintaContingut(); enllacos(); actualitzaMaterial();
 }
 
 function respostaAlumne(){
@@ -524,6 +538,34 @@ $('prova').onclick = async () => {
 const aplicaTema = t => { document.documentElement.dataset.tema = t; $('modeBtn').textContent = t === 'clar' ? '☾ Mode fosc' : '☀ Mode clar'; store.set('tema', t); };
 $('modeBtn').onclick = () => aplicaTema(document.documentElement.dataset.tema === 'clar' ? 'fosc' : 'clar');
 aplicaTema(store.get('tema') || 'fosc');
+
+// ---------- Material de classe (diapositives en PDF) ----------
+const MAT = C.materials || {}, existeix = {};
+const urlMaterial = t => MAT[t] ? MAT[t] : '';
+async function comprova(url){
+  const f = url.split('#')[0];
+  if (!(f in existeix)) existeix[f] = fetch(f + '?v=' + V, {method:'HEAD'}).then(r => r.ok).catch(() => false);
+  return existeix[f];
+}
+let visorUrl = '';
+async function actualitzaMaterial(){
+  const p = actual(), t = p ? codiTema(p) : '', url = urlMaterial(t);
+  const ok = url ? await comprova(url) : false;
+  if (actual() !== p) return;
+  $('material').hidden = $('materialSep').hidden = !ok;
+  if (!$('visor').hidden){ if (ok) obreVisor(t, url); else $('visorTitol').textContent = `Tema ${t}: encara no hi ha material`; }
+}
+function obreVisor(t, url){
+  $('visorTitol').textContent = `Material · tema ${t}`;
+  $('visorNova').href = url;
+  if (url !== visorUrl){ visorUrl = url; $('visorFrame').src = url.split('#')[0] + '?v=' + V + (url.includes('#') ? '#' + url.split('#')[1] : ''); }
+  $('visor').hidden = false; $('cols').classList.add('amb-visor'); store.set('visor', '1');
+}
+$('material').onclick = () => { const t = codiTema(actual()); if ($('visor').hidden) obreVisor(t, urlMaterial(t)); else tancaVisor(); };
+function tancaVisor(){ if (document.fullscreenElement) document.exitFullscreen(); $('visor').hidden = true; $('cols').classList.remove('amb-visor'); store.set('visor', ''); }
+$('visorTanca').onclick = tancaVisor;
+$('visorFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else $('visor').requestFullscreen?.(); };
+document.addEventListener('fullscreenchange', () => { $('visorFull').textContent = document.fullscreenElement ? '⤡ Surt de pantalla completa' : '⤢ Pantalla completa'; });
 
 // ---------- Inici ----------
 $('recorda').checked = store.get('recorda') === '1';
