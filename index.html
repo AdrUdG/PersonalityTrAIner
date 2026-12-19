@@ -21,6 +21,7 @@ a{color:var(--crema)}
 .cols{display:grid;gap:48px}
 @media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:start}.cols>section:first-child{padding-right:clamp(32px,4vw,72px)}.tutor{border-left:1px solid var(--line);padding-left:clamp(32px,4vw,72px)}}
 .tutor hr{display:none}
+#xat{min-height:120px}
 .top{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mut);margin-bottom:16px;letter-spacing:.02em}
 .top select{background:none;border:0;color:var(--mut);font-size:13px;cursor:pointer}
 .top select option{background:#111}
@@ -46,10 +47,10 @@ h2{font-size:13px;font-weight:400;margin:0 0 8px;color:var(--crema);letter-spaci
 .ia{display:flex;flex-wrap:wrap;gap:6px 24px;margin:14px 0 4px}
 .ia button,.ia a{min-height:40px;font-size:15px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
 .ia button:hover,.ia a:hover{color:var(--crema)}.ia a::after{content:' ↗';color:var(--mut)}
-#api{margin-top:16px}
-#api summary{cursor:pointer;font-size:13px;color:var(--mut);list-style:none;min-height:32px}
-#api summary:hover{color:var(--crema)}
-#api summary::-webkit-details-marker{display:none}
+#cfgbox summary{cursor:pointer;font-size:13px;color:var(--mut);list-style:none;min-height:32px}
+#cfgbox summary:hover{color:var(--crema)}
+#cfgbox summary::-webkit-details-marker{display:none}
+.ext{margin-top:24px;font-size:13px}.ext a{color:var(--mut)}.ext a:hover,.lnk2:hover{color:var(--crema)}.lnk2{color:var(--mut);font-size:13px;text-decoration:underline}
 .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:14px 0 8px}
 .cfg select,.cfg input{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;min-height:44px;font-size:16px;width:100%}
 .cfg option{background:#111}
@@ -60,6 +61,7 @@ h2{font-size:13px;font-weight:400;margin:0 0 8px;color:var(--crema);letter-spaci
 .msg.e{color:var(--ko);font-size:13px}.msg.w{color:var(--mut)}
 #formXat{display:flex;gap:10px;align-items:flex-end}
 #formXat textarea{min-height:48px}
+#formXat .pri{white-space:nowrap}
 footer{margin-top:40px;font-size:12px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -88,36 +90,30 @@ footer{margin-top:40px;font-size:12px;color:var(--mut)}
   <section class="tutor">
   <hr>
   <h2>Tutor socràtic</h2>
-  <p class="note">Obre la pregunta i la teva resposta al teu assistent d'IA. T'ajudarà a raonar sense donar-te la solució.</p>
-  <div class="ia">
-    <a id="obreGPT" href="#" target="_blank" rel="noopener">ChatGPT</a>
-    <a id="obreClaude" href="#" target="_blank" rel="noopener">Claude</a>
-    <button id="copia">Copiar per a un altre (Gemini, Copilot…)</button>
-  </div>
-  <p class="note" id="copiat" aria-live="polite"></p>
-
-  <details id="api">
-    <summary>Tens una clau d'API? Fes servir el tutor aquí mateix →</summary>
+  <details id="cfgbox">
+    <summary id="estat">Connecta el tutor →</summary>
     <div class="cfg">
       <select id="prov" aria-label="Proveïdor">
-        <option value="gemini">Google Gemini</option>
+        <option value="gemini">Google Gemini (gratuït)</option>
         <option value="openai">OpenAI</option>
         <option value="anthropic">Anthropic (Claude)</option>
         <option value="openrouter">OpenRouter</option>
       </select>
       <input id="model" list="models" autocomplete="off" aria-label="Model">
-      <input id="clau" type="password" autocomplete="off" placeholder="Clau d'API" aria-label="Clau d'API">
+      <input id="clau" type="password" autocomplete="off" placeholder="Enganxa la teva clau d'API" aria-label="Clau d'API">
     </div>
     <datalist id="models"></datalist>
     <label class="note"><input type="checkbox" id="recorda"> Recorda la clau en aquest navegador</label>
     <p class="note" id="ajuda" style="margin-top:6px"></p>
-    <div id="xat" aria-live="polite"></div>
-    <form id="formXat">
-      <textarea id="entrada" rows="1" placeholder="Escriu al tutor…" aria-label="Missatge al tutor"></textarea>
-      <button class="pri" id="envia">Envia</button>
-    </form>
-    <div class="acc" style="margin-top:8px"><button class="lnk" id="comenta">Comentar la meva resposta</button><button class="lnk" id="neteja">Començar de nou</button></div>
   </details>
+  <div id="xat" aria-live="polite"><p class="note">Respon la pregunta i comenta-la amb el tutor. T'ajudarà a raonar sense donar-te la solució.</p></div>
+  <form id="formXat">
+    <textarea id="entrada" rows="1" placeholder="Escriu al tutor…" aria-label="Missatge al tutor"></textarea>
+    <button class="pri" id="envia">Envia</button>
+  </form>
+  <div class="acc" style="margin-top:8px"><button class="lnk" id="comenta">Comentar la meva resposta</button><button class="lnk" id="neteja">Començar de nou</button></div>
+  <p class="note ext">Sense clau? Obre-ho a <a id="obreGPT" href="#" target="_blank" rel="noopener">ChatGPT</a> · <a id="obreClaude" href="#" target="_blank" rel="noopener">Claude</a> · <button id="copia" class="lnk2">copiar per a un altre</button></p>
+  <p class="note" id="copiat" aria-live="polite"></p>
   </section>
   </div>
 
@@ -258,17 +254,17 @@ function carregaProv(){
   $('model').value = store.get('model_' + pv) || d.models[0] || '';
   $('model').placeholder = pv === 'openrouter' ? 'proveïdor/model:free' : 'Model';
   $('clau').value = store.get('clau_' + pv) || '';
-  $('ajuda').innerHTML = d.ajuda;
+  $('ajuda').innerHTML = d.ajuda; estat();
 }
 $('prov').onchange = () => { store.set('prov', $('prov').value); carregaProv(); };
 $('model').onchange = () => store.set('model_' + $('prov').value, $('model').value.trim());
-$('clau').oninput = () => { if ($('recorda').checked) store.set('clau_' + $('prov').value, $('clau').value.trim()); };
+$('clau').oninput = () => { if ($('recorda').checked) store.set('clau_' + $('prov').value, $('clau').value.trim()); estat(); };
 $('recorda').onchange = () => {
   store.set('recorda', $('recorda').checked ? '1' : '');
   if ($('recorda').checked) store.set('clau_' + $('prov').value, $('clau').value.trim());
   else Object.keys(PROV).forEach(k => store.del('clau_' + k));
 };
-$('api').addEventListener('toggle', () => store.set('api', $('api').open ? '1' : ''));
+function estat(){ $('estat').textContent = $('clau').value ? '● Connectat a ' + $('prov').selectedOptions[0].text.split(' (')[0] + ' · canviar' : 'Connecta el tutor amb la teva clau d\'API →'; }
 
 async function crida(){
   const pv = $('prov').value, key = $('clau').value.trim(), model = $('model').value.trim(), sys = sistema();
@@ -306,7 +302,7 @@ function md(t){
     .split(/\n{2,}/).map(par => '<p>' + par.replace(/\n/g,'<br>') + '</p>').join('');
 }
 function pintaXat(extra){
-  $('xat').innerHTML = xat.map(m => `<div class="msg ${m.role === 'user' ? 'u' : 'a'}">${md(m.text)}</div>`).join('') + (extra || '');
+  $('xat').innerHTML = (xat.length || extra ? '' : '<p class="note">Respon la pregunta i comenta-la amb el tutor. T\'ajudarà a raonar sense donar-te la solució.</p>') + xat.map(m => `<div class="msg ${m.role === 'user' ? 'u' : 'a'}">${md(m.text)}</div>`).join('') + (extra || '');
 }
 let ocupat = false;
 async function envia(text){
@@ -315,7 +311,7 @@ async function envia(text){
   xat.push({role:'user', text:text.trim()});
   pintaXat('<div class="msg w">…</div>');
   try { xat.push({role:'assistant', text:await crida()}); pintaXat(); }
-  catch(e){ xat.pop(); pintaXat(`<div class="msg e">${esc(e.message)}</div>`); }
+  catch(e){ xat.pop(); pintaXat(`<div class="msg e">${esc(e.message)}</div>`); if (!$('clau').value) $('cfgbox').open = true; }
   ocupat = false; $('envia').disabled = false;
 }
 $('formXat').addEventListener('submit', e => { e.preventDefault(); const t = $('entrada').value; $('entrada').value = ''; envia(t); });
@@ -327,7 +323,7 @@ $('neteja').onclick = () => { xat = []; pintaXat(); };
 $('recorda').checked = store.get('recorda') === '1';
 if (store.get('prov')) $('prov').value = store.get('prov');
 carregaProv();
-$('api').open = store.get('api') === '1';
+if (!$('clau').value) $('cfgbox').open = true;
 construeix();
 }
 </script>
