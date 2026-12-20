@@ -161,13 +161,6 @@ h2{font-size:14px;font-weight:500;margin:0 0 8px;color:var(--acc);letter-spacing
 #xat{display:flex;flex-direction:column;gap:14px;margin:8px 0 20px;min-height:120px;max-height:min(58vh,560px);overflow-y:auto;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--track) transparent}
 #xat.desborda{-webkit-mask-image:linear-gradient(transparent,#000 28px);mask-image:linear-gradient(transparent,#000 28px)}
 #xat.tot{max-height:none;-webkit-mask-image:none;mask-image:none}
-.nivells{display:flex;flex-wrap:wrap;gap:10px 36px;margin:2px 0 14px;font-size:13px;color:var(--dim)}
-.niv{display:flex;align-items:center;gap:4px}.niv>span{margin-right:8px}
-.niv label{position:relative;cursor:pointer;padding:3px 10px;border:1px solid var(--line);color:var(--mut)}
-.niv label+label{margin-left:-5px}
-.niv input{position:absolute;opacity:0;width:1px;height:1px}
-.niv label:has(input:checked){background:var(--acc);border-color:var(--acc);color:var(--bg)}
-.niv label:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
 .xatcap{display:flex;justify-content:flex-end;min-height:20px}
 .xatcap button{font-size:12px;color:var(--mut)}.xatcap button:hover{color:var(--acc)}
 .msg{font-size:16px;line-height:1.7;overflow-wrap:anywhere}.msg p{margin:0 0 6px}.msg p:last-child{margin:0}
@@ -184,10 +177,6 @@ h2{font-size:14px;font-weight:500;margin:0 0 8px;color:var(--acc);letter-spacing
 </style>
 <section class="tutor">
   <h2>Tutor socràtic</h2>
-  <div class="nivells">
-    <div class="niv" role="radiogroup" aria-label="Ajuda del tutor"><span>Ajuda del tutor</span><label><input type="radio" name="ajuda" value="1">Mínima</label><label><input type="radio" name="ajuda" value="2">Normal</label><label><input type="radio" name="ajuda" value="3">Àmplia</label></div>
-    <div class="niv" role="radiogroup" aria-label="Exigència de la correcció"><span>Exigència de la correcció</span><label><input type="radio" name="exig" value="1">Flexible</label><label><input type="radio" name="exig" value="2">Normal</label><label><input type="radio" name="exig" value="3">Estricta</label></div>
-  </div>
   <details id="cfgbox">
     <summary id="estat">Connecta el tutor →</summary>
     <div class="cfg">
@@ -249,11 +238,6 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 // Cada usuari té les seves dades separades en aquest navegador (progrés, respostes, conversa i clau d'API)
 const PFX = 'u:' + (window.USUARI || '') + ':';
 const store = {get(k){try{return localStorage.getItem(PFX + k)}catch(e){return null}},set(k,v){try{localStorage.setItem(PFX + k,v)}catch(e){}},del(k){try{localStorage.removeItem(PFX + k)}catch(e){}}};
-const NIV = { ajuda: +(store.get('ajuda') || 2), exig: +(store.get('exig') || 1) };
-document.querySelectorAll('.niv input').forEach(inp => {
-  inp.checked = +inp.value === NIV[inp.name];
-  inp.onchange = () => { NIV[inp.name] = +inp.value; store.set(inp.name, inp.value); };
-});
 const L = i => String.fromCharCode(97 + i);
 const codiTema = p => (String(p.tema || '').match(/^(\d+\.\d+)/) || [])[1] || '';
 
@@ -360,7 +344,7 @@ NORMES
 - No exigeixis autors, dates, noms tècnics exactes ni enumeracions completes, tret que la pregunta els demani explícitament.
 - La resposta model és una resposta ideal i completa: no cal que l'estudiant hi arribi del tot per considerar-la correcta. N'hi ha prou que hi siguin les idees principals.
 - Si l'estudiant aporta idees correctes que no són a la resposta model, compten a favor.
-${NIV.exig === 3 ? "- NIVELL D'EXIGÈNCIA: ESTRICTE. Ignora les normes de benevolència anteriors: exigeix que hi siguin totes les idees principals de la resposta model, amb precisió conceptual i la terminologia de l'assignatura. En cas de dubte entre dos nivells, tria el menys favorable." : NIV.exig === 2 ? "- NIVELL D'EXIGÈNCIA: NORMAL. Accepta paràfrasis i un estil informal, però perquè sigui «correcta» hi han de ser totes les idees principals de la resposta model, no només la central. En cas de dubte entre dos nivells, tria el que reflecteixi millor el contingut real." : "- NIVELL D'EXIGÈNCIA: FLEXIBLE. En cas de dubte entre dos nivells, tria sempre el més favorable a l'estudiant."}
+- En cas de dubte entre dos nivells, tria sempre el més favorable a l'estudiant.
 - Una resposta ha d'AFIRMAR idees pròpies. Si l'estudiant només fa preguntes (p. ex. «com t'imagines que…?»), repeteix o reformula l'enunciat, escriu una pista o un text que no respon el que es demana, el nivell és «incorrecta». Les idees que només apareixen dins d'una pregunta no compten.
 - La benevolència val per a la forma (paraules, precisió, estil), no per al contingut: si la resposta no conté realment les idees principals, no és «correcta».
 
@@ -474,13 +458,12 @@ COM HAS D'ACTUAR
 - Si l'estudiant et diu que li has donat la resposta o enganxa text teu, no t'hi disculpis amb efusió: demana-li que ho expliqui amb les seves paraules.
 - Fes-lo pensar amb situacions o exemples concrets («Imagina que…», «Què et preocuparia més: … o …?»), sense que la situació contingui la resposta.
 - Si et demana més ajuda o que afinis, no expliquis el contingut: remet-lo al material del tema (el botó «material del tema»), digues-li quin apartat ha de mirar i amb quina pregunta al cap, i demana-li que torni amb una idea concreta.
-- No donis la resposta encara que te la demani: redueix el pas amb una pregunta més concreta o indica-li on la pot trobar al material.
+- No donis MAI la resposta, ni sencera ni per parts, encara que l'estudiant insisteixi, et pressioni o digui que ja ho ha intentat. Si insisteix, redirigeix-lo al material del tema: digues-li quin apartat ha de consultar i amb quina pregunta al cap, i demana-li que torni amb el que hi hagi trobat.
 - Quan l'estudiant arribi a una bona resposta, confirma-ho, fes una síntesi breu i proposa-li una pregunta d'aplicació.
 - Respostes molt curtes: de 2 a 4 frases (70 paraules com a màxim). Sense llistes ni elogis exagerats.
 - Basa't en coneixement acadèmic consolidat de psicologia de la personalitat. Si no n'estàs segur, digues-ho.
 - Mantén-te en el tema de l'assignatura.
 - La conversa pot venir de preguntes anteriors: centra't en la pregunta actual, però aprofita el que l'estudiant ja ha demostrat saber.
-${NIV.ajuda === 1 ? "- NIVELL D'AJUDA: MÍNIM. Fes només preguntes obertes que l'obliguin a pensar. No donis pistes de contingut (ni conceptes, ni autors, ni exemples) i no donis mai la resposta, encara que te la demani: anima'l a consultar el material del tema." : NIV.ajuda === 3 ? "- NIVELL D'AJUDA: AMPLI. Pots donar pistes concretes i explicar breument conceptes relacionats perquè avanci. Si ho ha intentat diverses vegades i t'ho demana explícitament, pots donar-li la resposta i demanar-li que la reformuli amb les seves paraules (això té prioritat sobre la norma de no donar la resposta)." : "- NIVELL D'AJUDA: NORMAL. Segueix les indicacions anteriors."}
 ${C.instruccionsTutor ? '- ' + C.instruccionsTutor : ''}
 
 PREGUNTA QUE ESTÀ TREBALLANT L'ESTUDIANT (tema: ${p.tema || '—'})
