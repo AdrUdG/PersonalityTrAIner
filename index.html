@@ -25,7 +25,7 @@ a{color:var(--acc)}
 <main>
 
 <style>
-.barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+.barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;min-height:48px}
 .barra strong{font-weight:500;font-size:15px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
 .barra strong::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px rgba(79,125,255,.7)}
 #botons{display:flex;flex-wrap:wrap;gap:8px 36px;align-items:center}
@@ -37,22 +37,22 @@ a{color:var(--acc)}
 </div>
 
 <style>
-.linia{position:relative;display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding:14px 2px 6px;margin:0 0 6px;scrollbar-width:none}
+.linia{position:relative;display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding:8px 2px 4px;margin:0 0 4px;scrollbar-width:none}
 .linia::before{content:"";position:absolute;left:0;right:0;top:23px;height:1px;background:var(--line)}
 .ses{position:relative;flex:1 0 40px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--dim);font-size:12px;min-height:36px}
-.ses .pt{width:18px;height:18px;border-radius:50%;background:radial-gradient(var(--bg) 50%,transparent 52%),conic-gradient(var(--fill) calc(var(--p)*1%),var(--track) 0)}
+.ses .pt{position:relative;display:grid;place-items:center;width:30px;height:30px;font-size:9.5px;font-weight:500;line-height:1;color:var(--dim2);border-radius:50%;background:radial-gradient(var(--bg) 62%,transparent 64%),conic-gradient(var(--fill) calc(var(--p)*1%),var(--track) 0)}
 .ses small{font-size:11px;color:var(--dim2)}.ses .lbl{white-space:nowrap}
 .ses[aria-current=true],.ses[aria-current=true] small{color:var(--acc)}
-.ses[aria-current=true] .pt{background:radial-gradient(var(--bg) 50%,transparent 52%),conic-gradient(var(--acc) calc(var(--p)*1%),var(--glow) 0)}
+.ses[aria-current=true] .pt{color:var(--acc);background:radial-gradient(var(--bg) 62%,transparent 64%),conic-gradient(var(--acc) calc(var(--p)*1%),var(--glow) 0)}
 .ses.buida{cursor:default;opacity:.45}
 .ses:not(.buida):not([aria-current=true]):hover{color:var(--mut)}
 .avui{position:absolute;top:13px;width:1px;height:17px;background:var(--dim)}
-.contingut{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:4px 40px;font-size:14px;line-height:1.4;color:var(--dim);margin:6px 0 36px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.contingut{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:4px 40px;font-size:14px;line-height:1.4;color:var(--dim);margin:4px 0 24px;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .contingut .tms{display:flex;flex-direction:column;align-items:flex-start;gap:0}
-.contingut button{font-size:14px;text-align:left;min-height:28px}
+.contingut button{font-size:14px;text-align:left;min-height:24px}
 .contingut button:hover{color:var(--mut)}
 .contingut button.on{color:var(--acc)}
-.contingut .cap{color:var(--mut);display:inline-flex;align-items:center;min-height:28px}
+.contingut .cap{color:var(--mut);display:inline-flex;align-items:center;min-height:24px}
 </style>
 <style>
 .porta[hidden]{display:none}
@@ -267,7 +267,7 @@ function pintaLinia(){
   const avui = new Date();
   $('linia').innerHTML = SES.map((s, i) => {
     const buida = !s.simulacre && !s.qs.length;
-    return `<button class="ses${buida ? ' buida' : ''}" data-i="${i}" ${buida ? 'disabled' : ''} aria-current="${i === sesIdx}" title="Sessió ${i + 1} · ${esc(s.data)} · ${esc(s.titol || (s.temes || []).join(', '))}${buida ? '' : ' · ' + pct(s) + '%'}"><span class="pt" style="--p:${pct(s)}"></span><span class="lbl">${esc(s.simulacre ? 'Simulacre' : (s.temes || []).join(' · '))}</span>${buida ? '' : `<small>${pct(s)}%</small>`}</button>`;
+    return `<button class="ses${buida ? ' buida' : ''}" data-i="${i}" ${buida ? 'disabled' : ''} aria-current="${i === sesIdx}" title="Sessió ${i + 1} · ${esc(s.data)} · ${esc(s.titol || (s.temes || []).join(', '))}${buida ? '' : ' · ' + pct(s) + '%'}"><span class="pt" style="--p:${pct(s)}">${buida ? '' : pct(s) + '%'}</span><span class="lbl">${esc(s.simulacre ? 'Simulacre' : (s.temes || []).join(' · '))}</span></button>`;
   }).join('');
   pintaContingut();
 }
